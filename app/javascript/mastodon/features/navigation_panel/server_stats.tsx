@@ -149,14 +149,14 @@ export const ServerStats: React.FC = () => {
 
   return (
     <section className={classes.root}>
+      <Clock />
+
       <h2 className={classes.heading}>
         <FormattedMessage
           id='boyeodon.server_stats.title'
           defaultMessage='Server status'
         />
       </h2>
-
-      <Clock />
 
       {failed && !stats && (
         <p className={classes.note}>
@@ -186,6 +186,14 @@ export const ServerStats: React.FC = () => {
               percent={stats.memory.used_percent}
               detail={`${formatBytes(stats.memory.used_bytes)} / ${formatBytes(stats.memory.total_bytes)}`}
             />
+          )}
+          {(!stats.cpu || !stats.memory) && (
+            <p className={classes.note}>
+              <FormattedMessage
+                id='boyeodon.server_stats.proc_hidden'
+                defaultMessage='CPU and memory usage cannot be read. See dist/boyeodon/mastodon-web-server-stats.conf.'
+              />
+            </p>
           )}
           {stats.disk && (
             <UsageBar

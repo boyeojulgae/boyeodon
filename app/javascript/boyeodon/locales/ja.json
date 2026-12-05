@@ -6,6 +6,7 @@
   "boyeodon.server_stats.database": "データベース",
   "boyeodon.server_stats.disk": "ディスク",
   "boyeodon.server_stats.memory": "メモリ",
+  "boyeodon.server_stats.proc_hidden": "CPUとメモリの使用率を読み取れません。dist/boyeodon/mastodon-web-server-stats.conf を参照してください。",
   "boyeodon.server_stats.queued_jobs": "待機中のジョブ",
   "boyeodon.server_stats.title": "サーバーの状態",
   "boyeodon.server_stats.unavailable": "取得できません",

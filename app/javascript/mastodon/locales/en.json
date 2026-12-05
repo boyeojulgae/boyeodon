@@ -350,6 +350,7 @@
   "boyeodon.server_stats.database": "Database",
   "boyeodon.server_stats.disk": "Disk",
   "boyeodon.server_stats.memory": "Memory",
+  "boyeodon.server_stats.proc_hidden": "CPU and memory usage cannot be read. See dist/boyeodon/mastodon-web-server-stats.conf.",
   "boyeodon.server_stats.queued_jobs": "Queued jobs",
   "boyeodon.server_stats.title": "Server status",
   "boyeodon.server_stats.unavailable": "Unavailable",

@@ -74,6 +74,18 @@ describe('<ServerStats />', () => {
     expect(screen.queryByText('Redis')).toBeNull();
   });
 
+  it('explains when CPU and memory cannot be read', async () => {
+    get.mockResolvedValue({ data: { ...stats, cpu: null, memory: null } });
+    render(<ServerStats />);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('meter')).toHaveLength(1);
+    });
+    expect(
+      screen.getByText(/CPU and memory usage cannot be read/),
+    ).toBeTruthy();
+  });
+
   it('says so when the stats cannot be loaded', async () => {
     get.mockRejectedValue(new Error('403'));
     render(<ServerStats />);
