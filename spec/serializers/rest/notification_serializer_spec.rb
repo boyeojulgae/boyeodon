@@ -64,7 +64,7 @@ RSpec.describe REST::NotificationSerializer do
           'reaction' => include(
             'account_id' => favourite.account_id.to_s,
             'name' => 'blobcat',
-            'url' => match(/emojo/),
+            'url' => include('emojo'),
             'static_url' => be_present
           )
         )

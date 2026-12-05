@@ -15,7 +15,7 @@ module ActivityPub::Activity::LikeReactionConcern
 
   # :shortcode: or :shortcode@host: (the latter is a third-party emoji, sent without an image)
   CUSTOM_EMOJI_REACTION_RE = /\A:(?<shortcode>[a-zA-Z0-9_]+)(?:@(?<host>[^:\s]+))?:\z/
-  VARIATION_SELECTOR = "️"
+  VARIATION_SELECTOR = "\u{FE0F}"
 
   private
 

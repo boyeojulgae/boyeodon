@@ -36,10 +36,11 @@ class REST::NotificationGroupSerializer < ActiveModel::Serializer
     return FavouriteReaction.none if object.target_status.nil?
 
     account_ids = object.sample_accounts.compact.map(&:id)
-    FavouriteReaction.joins(:favourite)
-                     .where(favourites: { status_id: object.target_status.id, account_id: account_ids })
-                     .includes(:custom_emoji, :favourite)
-                     .sort_by { |reaction| account_ids.index(reaction.favourite.account_id) }
+    FavouriteReaction
+      .joins(:favourite)
+      .where(favourites: { status_id: object.target_status.id, account_id: account_ids })
+      .includes(:custom_emoji, :favourite)
+      .sort_by { |reaction| account_ids.index(reaction.favourite.account_id) }
   end
 
   def favourite_type?
