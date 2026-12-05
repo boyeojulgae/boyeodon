@@ -15,6 +15,26 @@
   color: var(--color-text-primary);
 }
 
+.clock {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--space-3);
+}
+
+.time {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.date {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+}
+
 .metric + .metric {
   margin-top: var(--space-2);
 }

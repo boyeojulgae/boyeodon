@@ -1,8 +1,10 @@
+import { act } from '@testing-library/react';
+
 // boyeodon
 import { render, screen, waitFor } from '@/testing/rendering';
 import type { ApiBoyeodonServerStatsJSON } from 'mastodon/api_types/boyeodon_server_stats';
 
-import { formatBytes, ServerStats } from './server_stats';
+import { Clock, formatBytes, ServerStats } from './server_stats';
 
 const GB = 1024 ** 3;
 
@@ -79,5 +81,33 @@ describe('<ServerStats />', () => {
     await waitFor(() => {
       expect(screen.getByText('Unavailable')).toBeTruthy();
     });
+  });
+});
+
+describe('<Clock />', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 5, 22, 59, 58, 500));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the date and ticks every second', () => {
+    render(<Clock />);
+
+    expect(screen.getByText('22:59:58')).toBeTruthy();
+    expect(screen.getByText(/2026/)).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByText('22:59:59')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByText('23:00:00')).toBeTruthy();
   });
 });

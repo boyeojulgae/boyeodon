@@ -30,6 +30,54 @@ export const formatBytes = (bytes: number) => {
   return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 };
 
+// Ticks on each second boundary, so the seconds never skip
+const useNow = () => {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      const current = new Date();
+      setNow(current);
+      timer = setTimeout(tick, 1000 - current.getMilliseconds());
+    };
+
+    timer = setTimeout(tick, 1000 - new Date().getMilliseconds());
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return now;
+};
+
+export const Clock: React.FC = () => {
+  const intl = useIntl();
+  const now = useNow();
+
+  return (
+    <div className={classes.clock}>
+      <time dateTime={now.toISOString()} className={classes.time}>
+        {intl.formatTime(now, {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23',
+        })}
+      </time>
+      <span className={classes.date}>
+        {intl.formatDate(now, {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          weekday: 'short',
+        })}
+      </span>
+    </div>
+  );
+};
+
 const level = (percent: number) => {
   if (percent >= 90) return classes.critical;
   if (percent >= 70) return classes.warning;
@@ -107,6 +155,8 @@ export const ServerStats: React.FC = () => {
           defaultMessage='Server status'
         />
       </h2>
+
+      <Clock />
 
       {failed && !stats && (
         <p className={classes.note}>
