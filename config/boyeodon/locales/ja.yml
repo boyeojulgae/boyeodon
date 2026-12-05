@@ -7,6 +7,8 @@ ja:
     description:
       prefix_invited_by_user: '@%{name}さんがあなたをこのBoyeodonサーバーに招待しました'
       prefix_sign_up: 今すぐBoyeodonを始めよう！
+  color_theme:
+    teal: ティール（Boyeodon）
   settings:
     back: Boyeodonに戻る
   user_mailer:

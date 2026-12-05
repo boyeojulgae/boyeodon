@@ -7,6 +7,8 @@ en:
     description:
       prefix_invited_by_user: '@%{name} invites you to join this server of Boyeodon!'
       prefix_sign_up: Sign up on Boyeodon today!
+  color_theme:
+    teal: Teal (Boyeodon)
   settings:
     back: Back to Boyeodon
   user_mailer:
