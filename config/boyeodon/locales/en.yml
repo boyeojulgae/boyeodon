@@ -1,0 +1,16 @@
+---
+# boyeodon: strings overridden for Boyeodon, loaded after config/locales (see config/initializers/boyeodon.rb)
+en:
+  about:
+    hosted_on: Boyeodon hosted on %{domain}
+  auth:
+    description:
+      prefix_invited_by_user: '@%{name} invites you to join this server of Boyeodon!'
+      prefix_sign_up: Sign up on Boyeodon today!
+  settings:
+    back: Back to Boyeodon
+  user_mailer:
+    backup_ready:
+      explanation: You requested a full backup of your Boyeodon account.
+    welcome:
+      subject: Welcome to Boyeodon
