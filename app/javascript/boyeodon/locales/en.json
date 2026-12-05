@@ -1,0 +1,9 @@
+{
+  "about.powered_by": "Decentralized social media powered by Boyeodon, based on {mastodon}",
+  "alert.need_reload.message": "Boyeodon has been updated. Some things may not work correctly until you reload the page.",
+  "annual_report.summary.share_on_mastodon": "Share on Boyeodon",
+  "collection.share_modal.share_via_post": "Post on Boyeodon",
+  "navigation_bar.powered_by_mastodon": "powered by {logo}Boyeodon",
+  "notifications_permission_banner.how_to_control": "To receive notifications when Boyeodon isn't open, enable desktop notifications. You can control precisely which types of interactions generate desktop notifications through the {icon} button above once they're enabled.",
+  "ui.beforeunload": "Your draft will be lost if you leave Boyeodon."
+}
