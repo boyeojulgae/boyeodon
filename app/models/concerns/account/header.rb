@@ -13,7 +13,10 @@ module Account::Header
     def header_styles(file)
       styles = { original: { pixels: HEADER_MAX_PIXELS, file_geometry_parser: FastGeometryParser } }
       styles[:static] = { format: 'png', convert_options: '-coalesce', file_geometry_parser: FastGeometryParser } if file.content_type == 'image/gif'
-      styles
+      # boyeodon: optionally store cached remote headers as WebP (local ones are advertised to other servers with their type)
+      return styles if file.instance.local?
+
+      Boyeodon::Webp.styles(styles, content_type: file.content_type, local: false, only: [:original])
     end
 
     private :header_styles
@@ -21,7 +24,7 @@ module Account::Header
 
   included do
     # Header upload
-    has_attached_file :header, styles: ->(f) { header_styles(f) }, convert_options: { all: '+profile "!icc,*" +set date:modify +set date:create +set date:timestamp' }, processors: [:lazy_thumbnail]
+    has_attached_file :header, styles: ->(f) { header_styles(f) }, convert_options: { all: '+profile "!icc,*" +set date:modify +set date:create +set date:timestamp' }, processors: [:lazy_thumbnail, :type_corrector] # boyeodon: type_corrector records WebP conversion
     validates_attachment_content_type :header, content_type: HEADER_IMAGE_MIME_TYPES
     validates_attachment_size :header, less_than: HEADER_LIMIT
     remotable_attachment :header, HEADER_LIMIT, suppress_errors: false

@@ -65,7 +65,7 @@ class PreviewCard < ApplicationRecord
   belongs_to :unverified_author_account, class_name: 'Account', optional: true
 
   has_attached_file :image,
-                    processors: [:lazy_thumbnail, :blurhash_transcoder],
+                    processors: [:lazy_thumbnail, :blurhash_transcoder, :type_corrector], # boyeodon: type_corrector records WebP conversion
                     styles: ->(f) { image_styles(f) },
                     convert_options: { all: '-quality 90 +profile "!icc,*" +set date:modify +set date:create +set date:timestamp' },
                     validate_media_type: false
@@ -165,7 +165,8 @@ class PreviewCard < ApplicationRecord
       }
 
       styles[:original][:format] = 'jpg' if file.instance.image_content_type == 'image/gif'
-      styles
+      # boyeodon: optionally store as WebP
+      Boyeodon::Webp.styles(styles, content_type: file.instance.image_content_type, local: false)
     end
   end
 

@@ -113,6 +113,8 @@ module Paperclip
       case @format
       when 'jpg'
         { Q: 90, interlace: true }
+      when 'webp' # boyeodon
+        { Q: Boyeodon::Webp::QUALITY }
       else
         {}
       end
