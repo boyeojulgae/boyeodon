@@ -1,0 +1,38 @@
+// boyeodon: "teal" theme colour, taken from the Boyeodon logo.
+// Kept in its own file so that the upstream theme files never conflict.
+@use '../mastodon/tokens/theme/utils';
+
+[data-color-scheme='dark'],
+html:not([data-color-scheme]) {
+  &[data-theme-color='teal'] {
+    --base-color-bg: #0f1419;
+    --base-color-bg-desktop: #0a0e12;
+    --base-color-fg: var(--color-grey-100);
+    --base-color-fg-on-accent: #0f1419;
+    --base-color-fg-accent: #3cc7b8;
+    --base-color-bg-accent: #3cc7b8;
+    --base-color-danger: var(--color-red-200);
+    --base-highlight-strength: 8%;
+
+    @include utils.high-contrast {
+      --base-color-bg-accent: #7fdcd1;
+    }
+  }
+}
+
+[data-color-scheme='light'] {
+  &[data-theme-color='teal'] {
+    --base-color-bg: var(--color-white);
+    --base-color-bg-desktop: #eef7f6;
+    --base-color-fg: var(--color-grey-900);
+    --base-color-fg-on-accent: var(--base-color-bg);
+    --base-color-fg-accent: #0e7c7b;
+    --base-color-bg-accent: #0e7c7b;
+    --base-color-danger: var(--color-red-700);
+    --base-highlight-strength: 8%;
+
+    @include utils.high-contrast {
+      --base-color-bg-accent: #095857;
+    }
+  }
+}

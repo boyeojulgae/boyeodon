@@ -335,7 +335,8 @@ class MediaAttachment < ApplicationRecord
       elsif IMAGE_CONVERTIBLE_MIME_TYPES.include?(attachment.instance.file_content_type)
         IMAGE_CONVERTED_STYLES
       elsif IMAGE_MIME_TYPES.include?(attachment.instance.file_content_type)
-        IMAGE_STYLES
+        # boyeodon: optionally store as WebP
+        Boyeodon::Webp.styles(IMAGE_STYLES, content_type: attachment.instance.file_content_type, local: attachment.instance.local?)
       elsif VIDEO_MIME_TYPES.include?(attachment.instance.file_content_type)
         VIDEO_STYLES
       else

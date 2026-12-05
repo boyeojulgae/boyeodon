@@ -6,11 +6,13 @@ import IconLogoSvg from '@/images/logo-symbol-icon.svg?react';
 import WordmarkLogoSvg from '@/images/logo-symbol-wordmark.svg?react';
 import logo from '@/images/logo.svg';
 
+// boyeodon: the logo images are the Boyeodon ones (app/javascript/images/logo*.svg)
+
 export const WordmarkLogo: React.FC = () => (
   <WordmarkLogoSvg
     className='logo logo--wordmark'
     role='img'
-    aria-label='Mastodon'
+    aria-label='Boyeodon'
   />
 );
 
@@ -23,11 +25,11 @@ export const IconLogo: React.FC<React.ComponentPropsWithRef<'svg'>> = ({
     viewBox='0 0 79 79'
     className={classNames('logo logo--icon', className)}
     role={role}
-    aria-label={role !== 'presentation' ? 'Mastodon' : undefined}
+    aria-label={role !== 'presentation' ? 'Boyeodon' : undefined}
     {...otherProps}
   />
 );
 
 export const SymbolLogo: React.FC = () => (
-  <img src={logo} alt='Mastodon' className='logo logo--icon' />
+  <img src={logo} alt='Boyeodon' className='logo logo--icon' />
 );

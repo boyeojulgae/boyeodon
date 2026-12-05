@@ -83,7 +83,8 @@ export const FooterLinks: React.FC<{
       </section>
 
       <section>
-        <h2 className={classes.heading}>{`Mastodon v${version}`}</h2>
+        {/* boyeodon */}
+        <h2 className={classes.heading}>{`Boyeodon v${version}`}</h2>
         <ul className={classes.list}>
           <li>
             <a href={source_url} rel='noopener' target='_blank'>

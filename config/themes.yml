@@ -1,6 +1,7 @@
 default:
   path: styles/application.scss
   colors:
+    - teal # boyeodon
     - indigo
     - lime
     - pink

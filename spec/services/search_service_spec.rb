@@ -85,6 +85,21 @@ RSpec.describe SearchService do
         end
       end
 
+      # boyeodon
+      context 'when searching posts without Elasticsearch' do
+        let(:account) { Fabricate(:account) }
+
+        before { allow(Chewy).to receive(:enabled?).and_return(false) }
+
+        it "searches the user's own posts" do
+          status = Fabricate(:status, account: account, text: 'hello world')
+          Fabricate(:status, text: 'hello from someone else')
+
+          results = subject.call('hello', account, 10, type: 'statuses')
+          expect(results[:statuses]).to eq [status]
+        end
+      end
+
       context 'when it matches a tag' do
         it 'includes the tag in the results' do
           query = '#tag'

@@ -260,6 +260,8 @@ namespace :api, format: false do
     end
 
     namespace :admin do
+      get 'boyeodon/server_stats', to: 'boyeodon_server_stats#show' # boyeodon
+
       resources :accounts, only: [:index, :show, :destroy] do
         member do
           post :enable
