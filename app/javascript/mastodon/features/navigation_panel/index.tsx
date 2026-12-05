@@ -36,6 +36,7 @@ import {
 import { ListSection } from './list_section';
 import { DisabledAccountBanner, LoggedOutInfo } from './logged_out_info';
 import { NavigationLink } from './navigation_link';
+import { ServerStats } from './server_stats';
 import classes from './styles.module.scss';
 
 const messages = defineMessages({
@@ -248,6 +249,9 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
               </NavigationLink>
             )}
           </ul>
+
+          {/* boyeodon: server usage, for admins */}
+          {isAdmin && <ServerStats />}
 
           <footer className={classes.footer}>
             <FooterLinks multiColumn={multiColumn} />
