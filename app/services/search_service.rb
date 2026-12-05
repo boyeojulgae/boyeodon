@@ -43,6 +43,9 @@ class SearchService < BaseService
   end
 
   def perform_statuses_search!
+    # boyeodon: without Elasticsearch, search the user's own posts in the database instead
+    return Boyeodon::OwnStatusesSearchService.new.call(@query, @account, limit: @limit, offset: @offset) unless Chewy.enabled?
+
     StatusesSearchService.new.call(
       @query,
       @account,
@@ -83,8 +86,9 @@ class SearchService < BaseService
     url_resource.class.name.downcase.pluralize.to_sym
   end
 
+  # boyeodon: also without Elasticsearch, see perform_statuses_search!
   def status_searchable?
-    Chewy.enabled? && status_search? && @account.present?
+    status_search? && @account.present?
   end
 
   def account_searchable?

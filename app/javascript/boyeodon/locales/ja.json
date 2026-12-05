@@ -2,6 +2,7 @@
   "about.powered_by": "{mastodon}をベースにしたBoyeodonによる分散型ソーシャルメディア",
   "alert.need_reload.message": "Boyeodonがアップデートされました。ページを再読み込みするまで、一部の機能が正しく動作しない場合があります。",
   "annual_report.summary.share_on_mastodon": "Boyeodonで共有",
+  "boyeodon.search.own_posts_only": "{domain} では全文検索が使えないため、自分の投稿だけを検索します。",
   "boyeodon.server_stats.cpu": "CPU",
   "boyeodon.server_stats.database": "データベース",
   "boyeodon.server_stats.disk": "ディスク",
