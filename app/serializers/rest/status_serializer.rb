@@ -29,6 +29,7 @@ class REST::StatusSerializer < ActiveModel::Serializer
   has_many :tags
   has_many :emojis, serializer: REST::CustomEmojiSerializer
   has_many :tagged_collections, serializer: REST::CollectionSerializer
+  has_many :reactions, if: :reactions?, serializer: REST::StatusReactionSummarySerializer # boyeodon
 
   # Due to a ActiveModel::Serializer quirk, if you change any of the following, have a look at
   # updating `app/serializers/rest/shallow_status_serializer.rb` as well
@@ -51,6 +52,15 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def in_reply_to_account_id
     object.in_reply_to_account_id&.to_s
+  end
+
+  # boyeodon: emoji reactions (e.g. from Misskey) are only recorded for local posts
+  def reactions
+    StatusReactionSummary.for_status(object)
+  end
+
+  def reactions?
+    object.local? && object.favourites_count.positive?
   end
 
   def current_user?
