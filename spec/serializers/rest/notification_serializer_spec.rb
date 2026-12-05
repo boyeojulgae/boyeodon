@@ -47,4 +47,36 @@ RSpec.describe REST::NotificationSerializer do
   it_behaves_like 'with fallback notifications', 'admin.report', :report
   it_behaves_like 'with fallback notifications', 'added_to_collection', :collection_item
   it_behaves_like 'with fallback notifications', 'collection_update', :collection
+
+  # boyeodon
+  context 'with a favourite carrying an emoji reaction' do
+    let(:status) { Fabricate(:status, account: current_user.account) }
+    let(:favourite) { Fabricate(:favourite, status: status, account: Fabricate(:account, domain: 'misskey.example')) }
+    let(:emoji) { Fabricate(:custom_emoji, shortcode: 'blobcat', domain: 'misskey.example') }
+    let(:notification) { Fabricate(:notification, type: :favourite, activity: favourite, account: current_user.account) }
+
+    before { Fabricate(:favourite_reaction, favourite: favourite, name: 'blobcat', custom_emoji: emoji) }
+
+    it 'includes the reaction' do
+      expect(subject)
+        .to include(
+          'type' => 'favourite',
+          'reaction' => include(
+            'account_id' => favourite.account_id.to_s,
+            'name' => 'blobcat',
+            'url' => match(/emojo/),
+            'static_url' => be_present
+          )
+        )
+    end
+  end
+
+  context 'with a plain favourite' do
+    let(:favourite) { Fabricate(:favourite, status: Fabricate(:status, account: current_user.account)) }
+    let(:notification) { Fabricate(:notification, type: :favourite, activity: favourite, account: current_user.account) }
+
+    it 'does not include a reaction' do
+      expect(subject).to_not have_key('reaction')
+    end
+  end
 end

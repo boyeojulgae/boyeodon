@@ -6,6 +6,7 @@ import { StatusLikeActiveIcon } from '@/mastodon/components/status/icons';
 import type { NotificationGroupFavourite } from 'mastodon/models/notification_group';
 import { useAppSelector } from 'mastodon/store';
 
+import { FavouriteReactions, reactionsToDisplay } from './favourite_reactions';
 import type { LabelRenderer } from './notification_group_with_status';
 import { NotificationGroupWithStatus } from './notification_group_with_status';
 
@@ -28,7 +29,44 @@ const messages = defineMessages({
     defaultMessage:
       '{name} and <a>{count, plural, one {# other} other {# others}}</a> liked your message',
   },
+  // boyeodon
+  reaction: {
+    id: 'notification.reaction',
+    defaultMessage: '{name} reacted to your post',
+  },
+  reactionByMultiple: {
+    id: 'notification.reaction.name_and_others_with_link',
+    defaultMessage:
+      '{name} and <a>{count, plural, one {# other} other {# others}}</a> reacted to your post',
+  },
 });
+
+// boyeodon: label used when at least one account reacted with an emoji
+const reactionLabelRenderer: LabelRenderer = (
+  displayedName,
+  total,
+  seeMoreHref,
+) => {
+  if (total === 1)
+    return (
+      <FormattedMessage
+        {...messages.reaction}
+        values={{ name: displayedName }}
+      />
+    );
+
+  return (
+    <FormattedMessage
+      {...messages.reactionByMultiple}
+      values={{
+        name: displayedName,
+        count: total - 1,
+        a: (chunks) =>
+          seeMoreHref ? <Link to={seeMoreHref}>{chunks}</Link> : chunks,
+      }}
+    />
+  );
+};
 
 const labelRenderer: LabelRenderer = (displayedName, total, seeMoreHref) => {
   if (total === 1)
@@ -90,6 +128,23 @@ export const NotificationFavourite: React.FC<{
     (state) => state.statuses.getIn([statusId, 'visibility']) === 'direct',
   );
 
+  // boyeodon: emoji reactions (e.g. from Misskey)
+  const reactions = reactionsToDisplay(
+    notification.sampleAccountIds,
+    notification.reactions,
+  );
+  const baseLabelRenderer = isPrivateMention
+    ? privateLabelRenderer
+    : reactions.length > 0
+      ? reactionLabelRenderer
+      : labelRenderer;
+  const withReactions: LabelRenderer = (displayedName, total, seeMoreHref) => (
+    <>
+      {baseLabelRenderer(displayedName, total, seeMoreHref)}
+      <FavouriteReactions items={reactions} />
+    </>
+  );
+
   return (
     <NotificationGroupWithStatus
       type='favourite'
@@ -99,7 +154,7 @@ export const NotificationFavourite: React.FC<{
       statusId={notification.statusId}
       timestamp={notification.latest_page_notification_at}
       count={notification.notifications_count}
-      labelRenderer={isPrivateMention ? privateLabelRenderer : labelRenderer}
+      labelRenderer={reactions.length > 0 ? withReactions : baseLabelRenderer}
       labelSeeMoreHref={
         statusAccount ? `/@${statusAccount}/${statusId}/favourites` : undefined
       }

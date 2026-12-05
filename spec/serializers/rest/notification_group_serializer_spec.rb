@@ -50,4 +50,36 @@ RSpec.describe REST::NotificationGroupSerializer do
   it_behaves_like 'with fallback notifications', 'admin.report', [:report, :report]
   it_behaves_like 'with fallback notifications', 'added_to_collection', [:collection_item]
   it_behaves_like 'with fallback notifications', 'collection_update', [:collection]
+
+  # boyeodon
+  context 'with favourites carrying emoji reactions' do
+    let(:status) { Fabricate(:status, account: current_user.account) }
+    let(:reactor) { Fabricate(:account, domain: 'misskey.example') }
+    let(:plain_favouriter) { Fabricate(:account) }
+    let(:reacted) { Fabricate(:favourite, status: status, account: reactor) }
+    let(:plain) { Fabricate(:favourite, status: status, account: plain_favouriter) }
+    let(:notifications) { [plain, reacted].map { |favourite| Fabricate(:notification, type: :favourite, activity: favourite, account: current_user.account) } }
+    let(:notification_group) { NotificationGroup.new(notification: notifications.last, sample_accounts: [reactor, plain_favouriter]) }
+
+    before { Fabricate(:favourite_reaction, favourite: reacted, name: '👍') }
+
+    it 'includes the reactions of the sample accounts' do
+      expect(subject)
+        .to include(
+          'type' => 'favourite',
+          'reactions' => contain_exactly(
+            include('account_id' => reactor.id.to_s, 'name' => '👍')
+          )
+        )
+      expect(subject['reactions'].first).to_not have_key('url')
+    end
+  end
+
+  context 'with a non-favourite group' do
+    let(:notification_group) { NotificationGroup.new(notification: Fabricate(:notification, type: :reblog, activity: Fabricate(:status, reblog: Fabricate(:status, account: current_user.account)), account: current_user.account), sample_accounts: []) }
+
+    it 'does not include reactions' do
+      expect(subject).to_not have_key('reactions')
+    end
+  end
 end
