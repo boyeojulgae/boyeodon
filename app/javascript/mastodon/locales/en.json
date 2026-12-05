@@ -346,6 +346,7 @@
   "boost_modal.combo": "You can press {combo} to skip this next time",
   "boost_modal.reblog": "Boost post?",
   "boost_modal.undo_reblog": "Unboost post?",
+  "boyeodon.search.own_posts_only": "Without full-text search on {domain}, only your own posts are searched.",
   "boyeodon.server_stats.cpu": "CPU",
   "boyeodon.server_stats.database": "Database",
   "boyeodon.server_stats.disk": "Disk",

@@ -34,6 +34,7 @@ interface InitialStateMeta {
   reduce_motion: boolean;
   repository: string;
   search_enabled: boolean;
+  boyeodon_own_status_search?: boolean;
   trends_enabled: boolean;
   single_user_mode: boolean;
   source_url: string;
@@ -135,6 +136,8 @@ export const reduceMotion = getMeta('reduce_motion');
 export const registrationsOpen = getMeta('registrations_open');
 export const repository = getMeta('repository');
 export const searchEnabled = getMeta('search_enabled');
+// boyeodon: without Elasticsearch, only your own posts can be searched
+export const ownStatusSearch = getMeta('boyeodon_own_status_search') ?? false;
 export const trendsEnabled = getMeta('trends_enabled');
 export const showTrends = getMeta('show_trends');
 export const singleUserMode = getMeta('single_user_mode');

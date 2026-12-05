@@ -31,7 +31,7 @@ import {
 } from 'mastodon/actions/search';
 import { Icon } from 'mastodon/components/icon';
 import { useIdentity } from 'mastodon/identity_context';
-import { domain, searchEnabled } from 'mastodon/initial_state';
+import { domain, ownStatusSearch, searchEnabled } from 'mastodon/initial_state';
 import type { RecentSearch } from 'mastodon/models/search';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
 import { HASHTAG_REGEX } from 'mastodon/utils/hashtags';
@@ -409,7 +409,8 @@ export const Search: React.FC<{
           });
         }
 
-        const couldBeStatusSearch = searchEnabled;
+        // boyeodon: own posts can be searched even without Elasticsearch
+        const couldBeStatusSearch = searchEnabled || ownStatusSearch;
 
         if (couldBeStatusSearch && signedIn) {
           newQuickActions.push({
@@ -755,6 +756,13 @@ export const Search: React.FC<{
               <FormattedMessage
                 id='search_popout.full_text_search_logged_out_message'
                 defaultMessage='Only available when logged in.'
+              />
+            ) : ownStatusSearch && signedIn ? (
+              // boyeodon
+              <FormattedMessage
+                id='boyeodon.search.own_posts_only'
+                defaultMessage='Without full-text search on {domain}, only your own posts are searched.'
+                values={{ domain }}
               />
             ) : (
               <FormattedMessage
