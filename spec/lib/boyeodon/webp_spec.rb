@@ -51,7 +51,7 @@ RSpec.describe Boyeodon::Webp do
     end
   end
 
-  describe 'storing images' do
+  describe 'storing images', :attachment_processing do
     def webp?(path)
       header = File.binread(path, 12)
       header.start_with?('RIFF') && header[8, 4] == 'WEBP'
