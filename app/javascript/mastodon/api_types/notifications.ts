@@ -68,14 +68,24 @@ export interface BaseNotificationGroupJSON {
   page_max_id?: string;
 }
 
+// boyeodon: see app/serializers/rest/favourite_reaction_serializer.rb
+export interface ApiFavouriteReactionJSON {
+  account_id: string;
+  name: string;
+  url?: string;
+  static_url?: string;
+}
+
 interface NotificationGroupWithStatusJSON extends BaseNotificationGroupJSON {
   type: NotificationWithStatusType;
   status_id: string | null;
+  reactions?: ApiFavouriteReactionJSON[]; // boyeodon: only for `favourite`
 }
 
 interface NotificationWithStatusJSON extends BaseNotificationJSON {
   type: NotificationWithStatusType;
   status: ApiStatusJSON | null;
+  reaction?: ApiFavouriteReactionJSON; // boyeodon: only for `favourite`
 }
 
 interface ReportNotificationGroupJSON extends BaseNotificationGroupJSON {

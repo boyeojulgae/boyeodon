@@ -2,6 +2,7 @@ import type {
   ApiAccountRelationshipSeveranceEventJSON,
   ApiAccountWarningJSON,
   ApiAnnualReportEventJSON,
+  ApiFavouriteReactionJSON,
   BaseNotificationGroupJSON,
   ApiNotificationGroupJSON,
   ApiNotificationJSON,
@@ -37,8 +38,9 @@ interface BaseNotification<
   type: Type;
 }
 
-export type NotificationGroupFavourite =
-  BaseNotificationWithStatus<'favourite'>;
+export interface NotificationGroupFavourite extends BaseNotificationWithStatus<'favourite'> {
+  reactions?: ApiFavouriteReactionJSON[]; // boyeodon
+}
 export type NotificationGroupReblog = BaseNotificationWithStatus<'reblog'>;
 export type NotificationGroupStatus = BaseNotificationWithStatus<'status'>;
 export type NotificationGroupMention = BaseNotificationWithStatus<'mention'>;
@@ -228,6 +230,13 @@ export function createNotificationGroupFromNotificationJSON(
 
   switch (notification.type) {
     case 'favourite':
+      // boyeodon: keep the emoji reaction of a streamed favourite
+      return {
+        ...group,
+        type: notification.type,
+        statusId: notification.status?.id,
+        reactions: notification.reaction ? [notification.reaction] : [],
+      };
     case 'reblog':
     case 'status':
     case 'mention':

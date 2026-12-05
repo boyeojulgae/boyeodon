@@ -18,6 +18,7 @@ class REST::NotificationSerializer < ActiveModel::Serializer
   belongs_to :account_relationship_severance_event, key: :event, if: :relationship_severance_event?, serializer: REST::AccountRelationshipSeveranceEventSerializer
   belongs_to :account_warning, key: :moderation_warning, if: :moderation_warning_event?, serializer: REST::AccountWarningSerializer
   belongs_to :target_collection, key: :collection, if: :collection_type?, serializer: REST::CollectionSerializer
+  has_one :reaction, if: :favourite_reaction?, serializer: REST::FavouriteReactionSerializer # boyeodon
 
   def id
     object.id.to_s
@@ -25,6 +26,15 @@ class REST::NotificationSerializer < ActiveModel::Serializer
 
   def group_key
     object.group_key || "ungrouped-#{object.id}"
+  end
+
+  # boyeodon: emoji attached to the favourite (e.g. a Misskey reaction)
+  def reaction
+    object.favourite&.reaction
+  end
+
+  def favourite_reaction?
+    object.type == :favourite && reaction.present?
   end
 
   def status_type?

@@ -21,6 +21,7 @@ class REST::NotificationGroupSerializer < ActiveModel::Serializer
   belongs_to :account_warning, key: :moderation_warning, if: :moderation_warning_event?, serializer: REST::AccountWarningSerializer
   belongs_to :generated_annual_report, key: :annual_report, if: :annual_report_event?, serializer: REST::AnnualReportEventSerializer
   belongs_to :target_collection, key: :collection, if: :collection_type?, serializer: REST::CollectionSerializer
+  has_many :reactions, if: :favourite_type?, serializer: REST::FavouriteReactionSerializer # boyeodon
 
   def sample_account_ids
     object.sample_accounts.pluck(:id).map(&:to_s)
@@ -28,6 +29,22 @@ class REST::NotificationGroupSerializer < ActiveModel::Serializer
 
   def status_id
     object.target_status&.id&.to_s
+  end
+
+  # boyeodon: emoji reactions (e.g. from Misskey) of the accounts shown in this group
+  def reactions
+    return FavouriteReaction.none if object.target_status.nil?
+
+    account_ids = object.sample_accounts.compact.map(&:id)
+    FavouriteReaction
+      .joins(:favourite)
+      .where(favourites: { status_id: object.target_status.id, account_id: account_ids })
+      .includes(:custom_emoji, :favourite)
+      .sort_by { |reaction| account_ids.index(reaction.favourite.account_id) }
+  end
+
+  def favourite_type?
+    object.type == :favourite
   end
 
   def status_type?

@@ -82,6 +82,14 @@ export interface ApiFilterResultJSON {
   status_matches: string[];
 }
 
+// boyeodon: see app/serializers/rest/status_reaction_summary_serializer.rb
+export interface ApiStatusReactionJSON {
+  name: string;
+  count: number;
+  url?: string;
+  static_url?: string;
+}
+
 export interface ApiStatusJSON {
   id: string;
   created_at: string;
@@ -98,6 +106,7 @@ export interface ApiStatusJSON {
   favourites_count: number;
   quotes_count: number;
   edited_at?: string;
+  reactions?: ApiStatusReactionJSON[]; // boyeodon: only on local posts with favourites
 
   favourited?: boolean;
   reblogged?: boolean;

@@ -110,4 +110,49 @@ RSpec.describe REST::StatusSerializer do
       end
     end
   end
+
+  # boyeodon
+  describe 'emoji reactions' do
+    let(:emoji) { Fabricate(:custom_emoji, shortcode: 'blobcat', domain: 'misskey.example') }
+
+    def react(status, name, custom_emoji: nil)
+      favourite = Fabricate(:favourite, status: status, account: Fabricate(:account, domain: 'misskey.example'))
+      Fabricate(:favourite_reaction, favourite: favourite, name: name, custom_emoji: custom_emoji)
+    end
+
+    context 'with reactions on a local status' do
+      before do
+        react(status, '👍')
+        react(status, '👍')
+        react(status, 'blobcat', custom_emoji: emoji)
+        Fabricate(:favourite, status: status)
+        status.reload
+      end
+
+      it 'summarises the reactions, most used first' do
+        expect(subject['reactions'].map { |r| [r['name'], r['count']] }).to eq [['👍', 2], ['blobcat', 1]]
+        expect(subject['reactions'].first).to_not have_key('url')
+        expect(subject['reactions'].last).to include('url' => include('emojo'), 'static_url' => be_present)
+      end
+    end
+
+    context 'with a local status without favourites' do
+      it 'does not include reactions' do
+        expect(subject).to_not have_key('reactions')
+      end
+    end
+
+    context 'with a remote status' do
+      let(:status) { Fabricate(:status, account: bob) }
+
+      before do
+        Fabricate(:favourite, status: status)
+        status.reload
+      end
+
+      it 'does not include reactions' do
+        expect(subject).to_not have_key('reactions')
+      end
+    end
+  end
 end

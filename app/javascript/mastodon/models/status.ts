@@ -23,6 +23,7 @@ import type {
   ApiPreviewCardAuthorJSON,
   ApiPreviewCardJSON,
   ApiStatusHistoryJSON,
+  ApiStatusReactionJSON,
   ApiStatusTranslationJSON,
   ApiTagJSON,
   StatusVisibility,
@@ -80,6 +81,7 @@ export interface StatusShape {
   bookmarked: boolean;
   favourited: boolean;
   favourites_count: number;
+  reactions?: ApiStatusReactionJSON[]; // boyeodon
   quote_approval: ApiQuotePolicyJSON | null;
   quotes_count: number;
   reblogged: boolean;

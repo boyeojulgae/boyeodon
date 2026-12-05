@@ -774,6 +774,8 @@
   "notification.own_poll": "アンケートが終了しました",
   "notification.poll": "投票したアンケートが終了しました",
   "notification.quoted_update": "あなたが引用した投稿を {name} が編集しました",
+  "notification.reaction": "{name}さんがあなたの投稿にリアクションしました",
+  "notification.reaction.name_and_others_with_link": "{name}さんと<a>ほか{count, plural, other {#人}}</a>がリアクションしました",
   "notification.reblog": "{name}さんがあなたの投稿をブーストしました",
   "notification.reblog.name_and_others_with_link": "{name}さんと<a>ほか{count, plural, other {#人}}</a>がブーストしました",
   "notification.relationships_severance_event": "{name} との関係が失われました",

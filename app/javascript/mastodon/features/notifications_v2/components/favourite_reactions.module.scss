@@ -1,0 +1,28 @@
+// boyeodon: emoji reactions shown next to the favourite notification label
+.reactions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  font-size: 18px;
+  line-height: 1;
+
+  :global(.emojione) {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    vertical-align: middle;
+  }
+
+  :global(.custom-emoji) {
+    width: auto;
+    max-width: 60px;
+  }
+}

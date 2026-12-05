@@ -240,6 +240,18 @@ function processNewNotification(
       )
         existingGroup.sampleAccountIds.pop();
 
+      // boyeodon: keep the emoji reactions of the displayed accounts up to date
+      if (
+        existingGroup.type === 'favourite' &&
+        notification.type === 'favourite'
+      ) {
+        const reactions = (existingGroup.reactions ?? []).filter(
+          (reaction) => reaction.account_id !== notification.account.id,
+        );
+        if (notification.reaction) reactions.unshift(notification.reaction);
+        existingGroup.reactions = reactions;
+      }
+
       existingGroup.most_recent_notification_id = notification.id;
       existingGroup.page_max_id = notification.id;
       existingGroup.latest_page_notification_at = notification.created_at;
