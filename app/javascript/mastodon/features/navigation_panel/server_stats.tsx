@@ -1,0 +1,188 @@
+// boyeodon: CPU / memory / disk usage of the server, shown to admins under the moderation link
+
+import { useEffect, useState } from 'react';
+
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
+
+import classNames from 'classnames';
+
+import api from 'mastodon/api';
+import type { ApiBoyeodonServerStatsJSON } from 'mastodon/api_types/boyeodon_server_stats';
+
+import classes from './server_stats.module.scss';
+
+const REFRESH_INTERVAL = 30_000;
+
+const messages = defineMessages({
+  cpu: { id: 'boyeodon.server_stats.cpu', defaultMessage: 'CPU' },
+  memory: { id: 'boyeodon.server_stats.memory', defaultMessage: 'Memory' },
+  disk: { id: 'boyeodon.server_stats.disk', defaultMessage: 'Disk' },
+});
+
+export const formatBytes = (bytes: number) => {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+};
+
+const level = (percent: number) => {
+  if (percent >= 90) return classes.critical;
+  if (percent >= 70) return classes.warning;
+  return undefined;
+};
+
+const UsageBar: React.FC<{
+  label: string;
+  percent: number;
+  detail?: string;
+}> = ({ label, percent, detail }) => (
+  <div className={classes.metric}>
+    <div className={classes.metricHeader}>
+      <span>{label}</span>
+      <span className={classes.value}>
+        {percent.toFixed(0)}%{detail && <small> {detail}</small>}
+      </span>
+    </div>
+    <div
+      className={classes.bar}
+      role='meter'
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(percent)}
+    >
+      <div
+        className={classNames(classes.fill, level(percent))}
+        style={{ width: `${Math.min(100, percent)}%` }}
+      />
+    </div>
+  </div>
+);
+
+export const ServerStats: React.FC = () => {
+  const intl = useIntl();
+  const [stats, setStats] = useState<ApiBoyeodonServerStatsJSON | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = () => {
+      if (document.visibilityState === 'hidden') return;
+
+      // Cookie session only: the web app token has no admin scope
+      api(false)
+        .get<ApiBoyeodonServerStatsJSON>('/api/v1/admin/boyeodon/server_stats')
+        .then(({ data }) => {
+          if (cancelled) return;
+          setStats(data);
+          setFailed(false);
+        })
+        .catch(() => {
+          if (!cancelled) setFailed(true);
+        });
+    };
+
+    load();
+    const timer = setInterval(load, REFRESH_INTERVAL);
+    document.addEventListener('visibilitychange', load);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, []);
+
+  return (
+    <section className={classes.root}>
+      <h2 className={classes.heading}>
+        <FormattedMessage
+          id='boyeodon.server_stats.title'
+          defaultMessage='Server status'
+        />
+      </h2>
+
+      {failed && !stats && (
+        <p className={classes.note}>
+          <FormattedMessage
+            id='boyeodon.server_stats.unavailable'
+            defaultMessage='Unavailable'
+          />
+        </p>
+      )}
+
+      {stats && (
+        <>
+          {stats.cpu && (
+            <UsageBar
+              label={intl.formatMessage(messages.cpu)}
+              percent={stats.cpu.usage_percent}
+              detail={
+                stats.load_average
+                  ? stats.load_average.map((l) => l.toFixed(2)).join(' ')
+                  : undefined
+              }
+            />
+          )}
+          {stats.memory && (
+            <UsageBar
+              label={intl.formatMessage(messages.memory)}
+              percent={stats.memory.used_percent}
+              detail={`${formatBytes(stats.memory.used_bytes)} / ${formatBytes(stats.memory.total_bytes)}`}
+            />
+          )}
+          {stats.disk && (
+            <UsageBar
+              label={intl.formatMessage(messages.disk)}
+              percent={stats.disk.used_percent}
+              detail={`${formatBytes(stats.disk.used_bytes)} / ${formatBytes(stats.disk.total_bytes)}`}
+            />
+          )}
+
+          <dl className={classes.details}>
+            {stats.database_bytes !== null && (
+              <>
+                <dt>
+                  <FormattedMessage
+                    id='boyeodon.server_stats.database'
+                    defaultMessage='Database'
+                  />
+                </dt>
+                <dd>{formatBytes(stats.database_bytes)}</dd>
+              </>
+            )}
+            {stats.redis_bytes !== null && (
+              <>
+                <dt>Redis</dt>
+                <dd>{formatBytes(stats.redis_bytes)}</dd>
+              </>
+            )}
+            {stats.sidekiq && (
+              <>
+                <dt>
+                  <FormattedMessage
+                    id='boyeodon.server_stats.queued_jobs'
+                    defaultMessage='Queued jobs'
+                  />
+                </dt>
+                <dd
+                  className={classNames(
+                    stats.sidekiq.enqueued >= 1000 && classes.warningText,
+                  )}
+                >
+                  {stats.sidekiq.enqueued.toLocaleString()}
+                </dd>
+              </>
+            )}
+          </dl>
+        </>
+      )}
+    </section>
+  );
+};

@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+# boyeodon
+RSpec.describe Boyeodon::ServerStats do
+  subject(:server_stats) { described_class.new(proc_root: proc_root, disk_path: Dir.tmpdir, between_cpu_samples: second_cpu_sample) }
+
+  let(:proc_root) { Dir.mktmpdir }
+  # The CPU is sampled twice; simulate time passing in between
+  let(:second_cpu_sample) { -> { File.write(File.join(proc_root, 'stat'), "cpu  250 0 150 1250 150 0 0 0 0 0\n") } }
+
+  before do
+    File.write(File.join(proc_root, 'loadavg'), "0.52 0.48 0.40 2/345 12345\n")
+    File.write(File.join(proc_root, 'uptime'), "93784.12 180000.00\n")
+    File.write(File.join(proc_root, 'meminfo'), <<~MEMINFO)
+      MemTotal:        4000000 kB
+      MemFree:          500000 kB
+      MemAvailable:    3000000 kB
+      SwapTotal:       2000000 kB
+      SwapFree:        1500000 kB
+    MEMINFO
+    # cpu user nice system idle iowait irq softirq steal
+    File.write(File.join(proc_root, 'stat'), "cpu  100 0 100 700 100 0 0 0 0 0\n")
+  end
+
+  after { FileUtils.remove_entry(proc_root) }
+
+  describe '#to_h' do
+    it 'reports the machine usage' do
+      expect(server_stats.to_h).to include(
+        uptime_seconds: 93_784,
+        load_average: [0.52, 0.48, 0.4],
+        # 800 jiffies elapsed, 600 of them idle (idle + iowait)
+        cpu: include(usage_percent: 25.0, cores: be_positive),
+        memory: { total_bytes: 4_096_000_000, used_bytes: 1_024_000_000, used_percent: 25.0 },
+        swap: { total_bytes: 2_048_000_000, used_bytes: 512_000_000, used_percent: 25.0 },
+        disk: include(total_bytes: be_positive, used_percent: be_between(0, 100)),
+        database_bytes: be_positive
+      )
+    end
+
+    it 'reports the job queue' do
+      expect(server_stats.to_h[:sidekiq]).to include(:processes, :enqueued, :retries, :dead)
+    end
+
+    context 'when /proc is not available' do
+      let(:proc_root) { Dir.mktmpdir }
+
+      before { FileUtils.rm(Dir.glob(File.join(proc_root, '*'))) }
+
+      it 'returns nil for what it cannot read instead of failing' do
+        expect(server_stats.to_h).to include(cpu: nil, memory: nil, load_average: nil, uptime_seconds: nil)
+      end
+    end
+  end
+end

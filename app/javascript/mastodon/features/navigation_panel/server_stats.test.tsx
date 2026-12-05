@@ -1,0 +1,83 @@
+// boyeodon
+import { render, screen, waitFor } from '@/testing/rendering';
+import type { ApiBoyeodonServerStatsJSON } from 'mastodon/api_types/boyeodon_server_stats';
+
+import { formatBytes, ServerStats } from './server_stats';
+
+const GB = 1024 ** 3;
+
+const stats: ApiBoyeodonServerStatsJSON = {
+  sampled_at: '2026-12-05T13:00:00Z',
+  uptime_seconds: 3600,
+  load_average: [0.5, 0.4, 0.3],
+  cpu: { cores: 4, usage_percent: 12.3 },
+  memory: { total_bytes: 4 * GB, used_bytes: 3.8 * GB, used_percent: 95 },
+  swap: null,
+  disk: {
+    total_bytes: 50 * GB,
+    used_bytes: 4 * GB,
+    used_percent: 8,
+    mount_point: '/',
+  },
+  database_bytes: 512 * 1024 ** 2,
+  redis_bytes: null,
+  sidekiq: {
+    processes: 1,
+    busy: 0,
+    enqueued: 3,
+    retries: 0,
+    dead: 0,
+    default_latency_seconds: 0,
+  },
+};
+
+const get = vi.fn();
+
+vi.mock('mastodon/api', () => ({
+  default: (withAuthorization: boolean) => {
+    // The admin API must be called with the session cookie, not the app token
+    expect(withAuthorization).toBe(false);
+    return { get };
+  },
+}));
+
+describe('formatBytes', () => {
+  it('uses binary units', () => {
+    expect(formatBytes(512)).toBe('512 B');
+    expect(formatBytes(1.5 * 1024 ** 2)).toBe('1.5 MB');
+    expect(formatBytes(50 * GB)).toBe('50 GB');
+  });
+});
+
+describe('<ServerStats />', () => {
+  beforeEach(() => {
+    get.mockReset();
+  });
+
+  it('shows usage bars and details', async () => {
+    get.mockResolvedValue({ data: stats });
+    render(<ServerStats />);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('meter')).toHaveLength(3);
+    });
+    expect(get).toHaveBeenCalledWith('/api/v1/admin/boyeodon/server_stats');
+
+    const [cpu, memory, disk] = screen.getAllByRole('meter');
+    expect(cpu?.getAttribute('aria-valuenow')).toBe('12');
+    expect(memory?.getAttribute('aria-valuenow')).toBe('95');
+    expect(disk?.getAttribute('aria-valuenow')).toBe('8');
+    expect(screen.getByText('512 MB')).toBeTruthy();
+    // Redis is not shown when unknown
+    expect(screen.queryByText('Redis')).toBeNull();
+  });
+
+  it('says so when the stats cannot be loaded', async () => {
+    get.mockRejectedValue(new Error('403'));
+    render(<ServerStats />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Unavailable')).toBeTruthy();
+    });
+  });
+});
