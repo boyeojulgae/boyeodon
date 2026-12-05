@@ -11,11 +11,20 @@ require 'open3'
 class Boyeodon::ServerStats
   include Redisable
 
+  # Only used when there is no recent previous sample to compare with
   CPU_SAMPLE_SECONDS = 0.25
+  # Older than this, the previous CPU sample is not used
+  CPU_SAMPLE_MAX_AGE = 1.minute
+  # Disk, database, Redis and Sidekiq numbers change slowly and cost more to read
+  SLOW_STATS_TTL = 30.seconds
 
-  def initialize(proc_root: '/proc', disk_path: Rails.root.to_s, between_cpu_samples: -> { sleep CPU_SAMPLE_SECONDS })
+  CPU_SAMPLE_CACHE_KEY = 'boyeodon:server_stats:cpu_sample'
+  SLOW_STATS_CACHE_KEY = 'boyeodon:server_stats:slow'
+
+  def initialize(proc_root: '/proc', disk_path: Rails.root.to_s, cache: Rails.cache, between_cpu_samples: -> { sleep CPU_SAMPLE_SECONDS })
     @proc_root = proc_root
     @disk_path = disk_path
+    @cache = cache
     @between_cpu_samples = between_cpu_samples
   end
 
@@ -27,26 +36,43 @@ class Boyeodon::ServerStats
       cpu: safely { cpu },
       memory: safely { memory },
       swap: safely { swap },
-      disk: safely { disk },
-      database_bytes: safely { database_bytes },
-      redis_bytes: safely { redis.info('memory')['used_memory'].to_i },
-      sidekiq: safely { sidekiq },
-    }
+    }.merge(slow_stats)
   end
 
-  # Percentage of non-idle CPU time across all cores during a short sample
+  # Percentage of non-idle CPU time across all cores since the previous call
+  # (shared between all web processes through the cache), so that frequent
+  # polling gives a running figure without waiting. Without a recent previous
+  # sample, measure over a short pause instead.
   def cpu
-    first = read_cpu_times
-    @between_cpu_samples.call
-    second = read_cpu_times
+    previous = @cache.read(CPU_SAMPLE_CACHE_KEY)
+    current = read_cpu_times.merge(at: Time.now.to_f)
 
-    total = second[:total] - first[:total]
-    idle = second[:idle] - first[:idle]
+    unless previous && current[:total] > previous[:total] && current[:at] - previous[:at] <= CPU_SAMPLE_MAX_AGE.to_f
+      previous = current
+      @between_cpu_samples.call
+      current = read_cpu_times.merge(at: Time.now.to_f)
+    end
+
+    @cache.write(CPU_SAMPLE_CACHE_KEY, current, expires_in: CPU_SAMPLE_MAX_AGE)
+
+    total = current[:total] - previous[:total]
+    idle = current[:idle] - previous[:idle]
 
     {
       cores: Etc.nprocessors,
       usage_percent: total.positive? ? (100.0 * (total - idle) / total).round(1) : 0.0,
     }
+  end
+
+  def slow_stats
+    @cache.fetch(SLOW_STATS_CACHE_KEY, expires_in: SLOW_STATS_TTL) do
+      {
+        disk: safely { disk },
+        database_bytes: safely { database_bytes },
+        redis_bytes: safely { redis.info('memory')['used_memory'].to_i },
+        sidekiq: safely { sidekiq },
+      }
+    end
   end
 
   def memory

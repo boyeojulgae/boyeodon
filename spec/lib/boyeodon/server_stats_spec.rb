@@ -4,7 +4,9 @@ require 'rails_helper'
 
 # boyeodon
 RSpec.describe Boyeodon::ServerStats do
-  subject(:server_stats) { described_class.new(proc_root: proc_root, disk_path: Dir.tmpdir, between_cpu_samples: second_cpu_sample) }
+  subject(:server_stats) { described_class.new(proc_root: proc_root, disk_path: Dir.tmpdir, cache: cache, between_cpu_samples: second_cpu_sample) }
+
+  let(:cache) { ActiveSupport::Cache::MemoryStore.new }
 
   let(:proc_root) { Dir.mktmpdir }
   # The CPU is sampled twice; simulate time passing in between
@@ -42,6 +44,26 @@ RSpec.describe Boyeodon::ServerStats do
 
     it 'reports the job queue' do
       expect(server_stats.to_h[:sidekiq]).to include(:processes, :enqueued, :retries, :dead)
+    end
+
+    context 'when polled again' do
+      before { server_stats.to_h }
+
+      it 'measures the CPU since the previous call, without pausing' do
+        File.write(File.join(proc_root, 'stat'), "cpu  450 0 150 1250 150 0 0 0 0 0\n")
+        no_pause = described_class.new(proc_root: proc_root, disk_path: Dir.tmpdir, cache: cache, between_cpu_samples: -> { raise 'should not pause' })
+
+        # since the previous sample: 200 jiffies, all busy
+        expect(no_pause.to_h[:cpu]).to include(usage_percent: 100.0)
+      end
+
+      it 'reuses the slow numbers for a while' do
+        allow(ActiveRecord::Base.connection).to receive(:select_value).and_call_original
+
+        server_stats.to_h
+
+        expect(ActiveRecord::Base.connection).to_not have_received(:select_value)
+      end
     end
 
     context 'when /proc is not available' do

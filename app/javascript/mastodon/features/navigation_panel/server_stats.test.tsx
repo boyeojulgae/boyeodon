@@ -86,6 +86,35 @@ describe('<ServerStats />', () => {
     ).toBeTruthy();
   });
 
+  it('refreshes every second without stacking requests', async () => {
+    vi.useFakeTimers();
+    let finishRequest: (value: {
+      data: ApiBoyeodonServerStatsJSON;
+    }) => void = () => undefined;
+    get.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishRequest = resolve;
+        }),
+    );
+    render(<ServerStats />);
+    expect(get).toHaveBeenCalledTimes(1);
+
+    // The first request is still running: no new one
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(get).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finishRequest({ data: stats });
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+
+    vi.useRealTimers();
+  });
+
   it('says so when the stats cannot be loaded', async () => {
     get.mockRejectedValue(new Error('403'));
     render(<ServerStats />);

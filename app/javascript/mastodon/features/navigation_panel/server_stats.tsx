@@ -11,7 +11,7 @@ import type { ApiBoyeodonServerStatsJSON } from 'mastodon/api_types/boyeodon_ser
 
 import classes from './server_stats.module.scss';
 
-const REFRESH_INTERVAL = 30_000;
+const REFRESH_INTERVAL = 1000;
 
 const messages = defineMessages({
   cpu: { id: 'boyeodon.server_stats.cpu', defaultMessage: 'CPU' },
@@ -119,9 +119,12 @@ export const ServerStats: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    let inFlight = false;
 
     const load = () => {
-      if (document.visibilityState === 'hidden') return;
+      // Skip while hidden, and never stack requests if the server is slow
+      if (document.visibilityState === 'hidden' || inFlight) return;
+      inFlight = true;
 
       // Cookie session only: the web app token has no admin scope
       api(false)
@@ -133,6 +136,9 @@ export const ServerStats: React.FC = () => {
         })
         .catch(() => {
           if (!cancelled) setFailed(true);
+        })
+        .finally(() => {
+          inFlight = false;
         });
     };
 
