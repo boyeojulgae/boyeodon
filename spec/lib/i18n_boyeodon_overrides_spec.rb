@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # boyeodon
-RSpec.describe 'Boyeodon locale overrides' do
+RSpec.describe I18n, 'with the Boyeodon overrides' do
   it 'overrides upstream strings' do
     expect(I18n.t('settings.back', locale: :en)).to eq 'Back to Boyeodon'
     expect(I18n.t('settings.back', locale: :ja)).to eq 'Boyeodonに戻る'
