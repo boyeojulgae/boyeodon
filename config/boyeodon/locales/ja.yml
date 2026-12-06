@@ -2,6 +2,7 @@
 # boyeodon: strings overridden for Boyeodon, loaded after config/locales (see config/initializers/boyeodon.rb)
 ja:
   about:
+    default_thumbnail_description: 川の流れる緑の丘で、ひとつ目のティール色の小さな生き物たちが遊び、明るい空に吹き出しが浮かんでいるイラスト。
     hosted_on: Boyeodon hosted on %{domain}
   auth:
     description:

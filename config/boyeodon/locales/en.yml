@@ -2,6 +2,7 @@
 # boyeodon: strings overridden for Boyeodon, loaded after config/locales (see config/initializers/boyeodon.rb)
 en:
   about:
+    default_thumbnail_description: Small one-eyed teal creatures play on green rolling hills by a river, while speech bubbles float across a bright sky.
     hosted_on: Boyeodon hosted on %{domain}
   auth:
     description:
