@@ -90,6 +90,7 @@ RSpec.describe Boyeodon::ReactService do
     end
 
     it 'undoes the earlier reaction first and sends the new one a little later' do
+      freeze_time
       subject.call(sender, status, '👍')
 
       expect { subject.call(sender, status, '🎉') }
