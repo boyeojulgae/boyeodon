@@ -11,6 +11,7 @@ class REST::StatusSerializer < ActiveModel::Serializer
              :favourites_count, :quotes_count, :edited_at
 
   attribute :favourited, if: :current_user?
+  attribute :my_reaction, if: :current_user? # boyeodon
   attribute :reblogged, if: :current_user?
   attribute :muted, if: :current_user?
   attribute :bookmarked, if: :current_user?
@@ -61,6 +62,19 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def reactions?
     object.local? && object.favourites_count.positive?
+  end
+
+  # boyeodon: the emoji reaction the current user attached to their favourite,
+  # as `{ name:, url:, static_url: }` (url only for custom emoji), or nil.
+  # Only looked up when the status is favourited, to avoid a query per status.
+  def my_reaction
+    return unless favourited
+
+    reaction = FavouriteReaction.includes(:custom_emoji).joins(:favourite).find_by(favourites: { account_id: current_user.account_id, status_id: object.id })
+    return if reaction.nil?
+
+    summary = StatusReactionSummary.new(name: reaction.name, count: 1, custom_emoji: reaction.custom_emoji)
+    REST::StatusReactionSummarySerializer.new(summary).as_json.except(:count)
   end
 
   def current_user?

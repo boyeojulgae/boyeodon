@@ -27,6 +27,7 @@ namespace :api, format: false do
 
         resource :favourite, only: :create
         post :unfavourite, to: 'favourites#destroy'
+        post :react, to: 'boyeodon_reactions#create' # boyeodon
 
         resource :bookmark, only: :create
         post :unbookmark, to: 'bookmarks#destroy'

@@ -30,6 +30,8 @@ const stats: ApiBoyeodonServerStatsJSON = {
     retries: 0,
     dead: 0,
     default_latency_seconds: 0,
+    processed: 1000,
+    processed_per_minute: 12,
   },
 };
 

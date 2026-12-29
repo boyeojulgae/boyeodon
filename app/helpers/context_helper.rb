@@ -70,6 +70,7 @@ module ContextHelper
       'interactingObject' => { '@id' => 'gts:interactingObject', '@type' => '@id' },
       'interactionTarget' => { '@id' => 'gts:interactionTarget', '@type' => '@id' },
     },
+    misskey_reaction: { '_misskey_reaction' => 'https://misskey-hub.net/ns#_misskey_reaction' }, # boyeodon
     actor_featured_collections: {
       'featuredCollections' => { '@id' => 'https://w3id.org/fep/7aa9#featuredCollections', '@type' => '@id' },
     },

@@ -6,7 +6,7 @@
 
 **Boyeodon** は、[Mastodon](https://github.com/mastodon/mastodon) をもとにしたフォークです。小さなサーバーをひとりや少人数で運用する人のために、「ここだけはこうなってほしい」という機能を足しています。
 
-連合(ActivityPub)の仕組みには手を入れていないので、他の Mastodon や Misskey から見れば普通の Mastodon サーバーで、今までのスマホのアプリもそのまま使えます。
+連合(ActivityPub)の仕組みはそのままなので、他の Mastodon や Misskey から見れば普通の Mastodon サーバーで、今までのスマホのアプリもそのまま使えます。Boyeodon の機能は、対応したアプリから使えるように API を足しているだけです([アプリ向けの API](docs/boyeodon/API.md))。
 
 _Boyeodon is a Mastodon fork for small, self-run servers. It stays fully compatible with Mastodon apps and the fediverse. The documentation is in Japanese for now._
 
@@ -14,17 +14,17 @@ _Boyeodon is a Mastodon fork for small, self-run servers. It stays fully compati
 
 | Boyeodon | もとにした Mastodon | API で名乗るバージョン |
 | -------- | ------------------- | ---------------------- |
-| v1.0.0   | 5.0.0               | `5.0.0+boyeodon.1.0.0` |
+| v1.0.1   | 5.0.0               | `5.0.0+boyeodon.1.0.1` |
 
-API やアプリには Mastodon 5.0.0 として見せ、画面の下に「Boyeodon v1.0.0」と表示します。変更履歴は [CHANGELOG](docs/boyeodon/CHANGELOG.md) にあります。
+API やアプリには Mastodon 5.0.0 として見せ、画面の下に「Boyeodon v1.0.1」と表示します。変更履歴は [CHANGELOG](docs/boyeodon/CHANGELOG.md) にあります。
 
 ## Mastodon との違い
 
 |                              | Mastodon                         | Boyeodon                                          |
 | ---------------------------- | -------------------------------- | ------------------------------------------------- |
-| Misskey の絵文字リアクション | ただの「お気に入り」になる       | 絵文字のまま、通知と投稿の下に出る                |
+| Misskey の絵文字リアクション | ただの「お気に入り」になる       | 絵文字のまま、通知と投稿の下に出る。アプリから送れる |
 | 自分の投稿の全文検索         | Elasticsearch が必要             | Elasticsearch なしでできる                        |
-| サーバーの状態               | 管理画面にはない                 | 管理者のサイドバーに、1秒ごとに更新するパネル     |
+| サーバーの状態               | 管理画面にはない                 | 管理者のサイドバーに、1秒ごとに更新するパネル。アプリからも見られる |
 | 他のサーバーの画像の保存     | 元の形式のまま                   | WebP に変換して保存できる(設定で切り替え)         |
 | 上級者 UI(deck)              | 投稿を開くと画面ごと横にスライド | 4列が画面にぴったり収まり、投稿は右から重ねて表示 |
 | 見た目                       | 紫                               | ティール(明るいテーマと暗いテーマ)                |

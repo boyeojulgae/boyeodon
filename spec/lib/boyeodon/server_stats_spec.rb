@@ -43,7 +43,7 @@ RSpec.describe Boyeodon::ServerStats do
     end
 
     it 'reports the job queue' do
-      expect(server_stats.to_h[:sidekiq]).to include(:processes, :enqueued, :retries, :dead)
+      expect(server_stats.to_h[:sidekiq]).to include(:processes, :enqueued, :retries, :dead, :processed, :processed_per_minute)
     end
 
     context 'when polled again' do
@@ -74,6 +74,31 @@ RSpec.describe Boyeodon::ServerStats do
       it 'returns nil for what it cannot read instead of failing' do
         expect(server_stats.to_h).to include(cpu: nil, memory: nil, load_average: nil, uptime_seconds: nil)
       end
+    end
+  end
+
+  describe '#processed_per_minute' do
+    it 'is unknown until there is an earlier reading' do
+      expect(server_stats.send(:processed_per_minute, 1000, now: 0.0)).to be_nil
+    end
+
+    it 'counts the jobs finished per minute since the earlier reading' do
+      server_stats.send(:processed_per_minute, 1000, now: 0.0)
+
+      # 210 jobs in 30 seconds
+      expect(server_stats.send(:processed_per_minute, 1210, now: 30.0)).to eq 420
+    end
+
+    it 'ignores a reading that is too old' do
+      server_stats.send(:processed_per_minute, 1000, now: 0.0)
+
+      expect(server_stats.send(:processed_per_minute, 5000, now: 11.minutes.to_f)).to be_nil
+    end
+
+    it 'ignores a counter that went back (e.g. after Sidekiq stats were reset)' do
+      server_stats.send(:processed_per_minute, 1000, now: 0.0)
+
+      expect(server_stats.send(:processed_per_minute, 10, now: 30.0)).to be_nil
     end
   end
 end

@@ -27,7 +27,7 @@ module Mastodon
     # Boyeodon's own release version. The Mastodon version above stays as the
     # upstream release it is based on, so apps and other servers keep working.
     def boyeodon
-      '1.0.0'
+      '1.0.1'
     end
 
     def build_metadata
