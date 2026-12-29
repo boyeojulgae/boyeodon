@@ -129,9 +129,8 @@ class SwitchingColumnsArea extends PureComponent {
   }
 
   componentDidUpdate (prevProps) {
-    if (![this.props.location.pathname, '/'].includes(prevProps.location.pathname)) {
-      this.handleChildrenContentChange();
-    }
+    // boyeodon: opened pages are shown in an overlay (DeckDetailOverlay), so
+    // the deck no longer scrolls sideways when the route changes.
 
     if (prevProps.singleColumn !== this.props.singleColumn) {
       document.body.classList.toggle('layout-single-column', this.props.singleColumn);

@@ -24,8 +24,20 @@ module Mastodon
       version_configuration[:prerelease].presence || default_prerelease
     end
 
+    # Boyeodon's own release version. The Mastodon version above stays as the
+    # upstream release it is based on, so apps and other servers keep working.
+    def boyeodon
+      '1.0.0'
+    end
+
     def build_metadata
-      version_configuration[:metadata]
+      metadata = version_configuration[:metadata].presence
+      base = "boyeodon.#{boyeodon}"
+
+      return base if metadata.nil? || metadata == 'boyeodon'
+      return metadata if metadata.start_with?("#{base}.") || metadata == base
+
+      "#{base}.#{metadata}"
     end
 
     def to_a

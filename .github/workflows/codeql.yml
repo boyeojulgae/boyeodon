@@ -6,6 +6,7 @@ on:
     branches: &branches
       - 'main'
       - 'stable-*'
+      - 'boyeodon' # boyeodon
   pull_request:
     branches: *branches
   schedule:

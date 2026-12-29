@@ -1,0 +1,27 @@
+name: 機能の提案 / Feature request
+description: Boyeodon に追加してほしい機能を提案する
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: どんな場面で、何に困っていますか？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案する機能
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: ほかに考えた方法
+  - type: checkboxes
+    id: federation
+    attributes:
+      label: 確認
+      options:
+        - label: 他のサーバーとの連合(ActivityPub)の仕組みを変えずに実現できる

@@ -1,23 +1,31 @@
-# Security Policy
+# セキュリティについて
 
-If you believe you've identified a security vulnerability in Mastodon (a bug that allows something to happen that shouldn't be possible), you can either:
+## 脆弱性の報告
 
-- open a [GitHub security issue on the Mastodon project](https://github.com/mastodon/mastodon/security/advisories/new)
-- reach us at <security@joinmastodon.org>
+Boyeodon に脆弱性を見つけた場合は、**公開の Issue やプルリクエストには書かないでください**。
 
-You should _not_ report such issues on public GitHub issues or in other public spaces to give us time to publish a fix for the issue without exposing Mastodon's users to increased risk.
+かわりに、GitHub の「非公開の脆弱性報告」を使ってください。
 
-## Scope
+1. このリポジトリの [Security](https://github.com/boyeojulgae/boyeodon/security) タブを開く
+2. 「Report a vulnerability」を押す
+3. 再現の手順、影響する範囲、わかっていれば直し方を書いて送る
 
-A "vulnerability in Mastodon" is a vulnerability in the code distributed through our main source code repository on GitHub. Vulnerabilities that are specific to a given installation (e.g. misconfiguration) should be reported to the owner of that installation and not us.
+報告を受け取ったら、できるだけ早く返事をします。修正して新しいバージョンを公開するまでは、内容を公開しないようにお願いします。修正の公開と同時に、報告してくれた人の名前を(希望があれば)記載します。
 
-## Supported Versions
+## 報告先の分け方
 
-| Version | Supported        |
-| ------- | ---------------- |
-| 5.0.0   | Yes              |
-| 4.7.0   | Yes              |
-| 4.6.0   | Until 2027-02-20 |
-| 4.5.x   | Until 2027-02-20 |
-| 4.4.x   | Until 2026-12-17 |
-| < 4.4   | No               |
+| どこの問題か                                                                                                                               | 報告先                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Boyeodon で追加・変更した部分(`app/lib/boyeodon/`、絵文字リアクション、サーバーの状態パネル、自分の投稿の検索、WebP 保存、deck の表示など) | このリポジトリ(上の方法)                                                                |
+| Mastodon にもともとある部分                                                                                                                | [Mastodon のセキュリティポリシー](https://github.com/mastodon/mastodon/security/policy) |
+
+どちらかわからない場合は、このリポジトリに報告してください。Mastodon の問題だとわかった場合は、Mastodon に伝えます。
+
+## サポートしているバージョン
+
+| バージョン | セキュリティ修正 |
+| ---------- | ---------------- |
+| 最新の 1.x | ✅               |
+| それより前 | ❌               |
+
+Mastodon 本体のセキュリティ修正が出たときは、それを取り込んだ Boyeodon のパッチリリース(例: v1.0.1)を出します。

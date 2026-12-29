@@ -2,6 +2,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { NavLink } from 'react-router-dom';
 
+import { boyeodonVersionLabel } from '@/boyeodon/version';
 import {
   statusPageUrl,
   termsOfServiceEnabled,
@@ -84,7 +85,7 @@ export const FooterLinks: React.FC<{
 
       <section>
         {/* boyeodon */}
-        <h2 className={classes.heading}>{`Boyeodon v${version}`}</h2>
+        <h2 className={classes.heading}>{boyeodonVersionLabel(version)}</h2>
         <ul className={classes.list}>
           <li>
             <a href={source_url} rel='noopener' target='_blank'>
