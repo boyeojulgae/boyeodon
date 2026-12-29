@@ -47,9 +47,9 @@ class StatusCacheHydrator
 
       payload[:filtered]   = payload[:reblog][:filtered]
       payload[:favourited] = payload[:reblog][:favourited]
-      payload[:my_reaction] = payload[:reblog][:my_reaction] # boyeodon
       payload[:reblogged]  = payload[:reblog][:reblogged]
       payload[:quote_approval] = payload[:reblog][:quote_approval]
+      payload[:my_reaction] = payload[:reblog][:my_reaction] # boyeodon
     end
   end
 
