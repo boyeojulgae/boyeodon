@@ -11,6 +11,7 @@ class REST::StatusSerializer < ActiveModel::Serializer
              :favourites_count, :quotes_count, :edited_at
 
   attribute :favourited, if: :current_user?
+  attribute :my_reaction, if: :current_user? # boyeodon
   attribute :reblogged, if: :current_user?
   attribute :muted, if: :current_user?
   attribute :bookmarked, if: :current_user?
@@ -61,6 +62,17 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def reactions?
     object.local? && object.favourites_count.positive?
+  end
+
+  # boyeodon: the emoji reaction the current user attached to their favourite,
+  # as `{ name:, url:, static_url: }` (url only for custom emoji), or nil.
+  # For a reblog, this is the reaction to the reblogged status. When the
+  # favourites are already known, only favourited statuses are looked up.
+  def my_reaction
+    target = object.proper
+    return if relationships && !relationships.favourites_map[target.id]
+
+    FavouriteReaction.json_for(current_user.account_id, target.id)
   end
 
   def current_user?

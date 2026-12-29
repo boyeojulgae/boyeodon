@@ -20,6 +20,10 @@ class Boyeodon::ServerStats
 
   CPU_SAMPLE_CACHE_KEY = 'boyeodon:server_stats:cpu_sample'
   SLOW_STATS_CACHE_KEY = 'boyeodon:server_stats:slow'
+  PROCESSED_SAMPLE_CACHE_KEY = 'boyeodon:server_stats:processed_sample'
+  # Jobs per minute are worked out from two readings of Sidekiq's processed
+  # counter; readings further apart than this are too old to compare
+  PROCESSED_SAMPLE_MAX_AGE = 10.minutes
 
   def initialize(proc_root: '/proc', disk_path: Rails.root.to_s, cache: Rails.cache, between_cpu_samples: -> { sleep CPU_SAMPLE_SECONDS })
     @proc_root = proc_root
@@ -154,7 +158,24 @@ class Boyeodon::ServerStats
       retries: stats.retry_size,
       dead: stats.dead_size,
       default_latency_seconds: Sidekiq::Queue.new('default').latency.round(1),
+      processed: stats.processed,
+      processed_per_minute: processed_per_minute(stats.processed),
     }
+  end
+
+  # Jobs finished per minute since the previous reading (at most every
+  # SLOW_STATS_TTL, shared between processes through the cache), or nil until
+  # there are two readings to compare.
+  def processed_per_minute(processed, now: Time.now.to_f)
+    previous = @cache.read(PROCESSED_SAMPLE_CACHE_KEY)
+    @cache.write(PROCESSED_SAMPLE_CACHE_KEY, { processed: processed, at: now }, expires_in: PROCESSED_SAMPLE_MAX_AGE)
+
+    return if previous.nil?
+
+    elapsed = now - previous[:at]
+    return unless elapsed.positive? && elapsed <= PROCESSED_SAMPLE_MAX_AGE.to_f && processed >= previous[:processed]
+
+    ((processed - previous[:processed]) * 60 / elapsed).round
   end
 
   def safely

@@ -109,6 +109,7 @@ export interface ApiStatusJSON {
   reactions?: ApiStatusReactionJSON[]; // boyeodon: only on local posts with favourites
 
   favourited?: boolean;
+  my_reaction?: { name: string; url?: string; static_url?: string } | null; // boyeodon: the current user's reaction
   reblogged?: boolean;
   muted?: boolean;
   bookmarked?: boolean;

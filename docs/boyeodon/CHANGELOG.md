@@ -6,6 +6,26 @@ Mastodon 本体の変更は [CHANGELOG.md](../../CHANGELOG.md) を見てくだ�
 
 ## [未リリース]
 
+## [1.0.1] - 2026-12-29
+
+もとにした Mastodon: **5.0.0**
+
+アプリ(iOS アプリなど)から Boyeodon の機能を使えるようにするリリースです。Web の画面は変わりません。使い方は [アプリ向けの API](API.md) にあります。
+
+### 追加
+
+- **アプリから絵文字リアクションを送る API**(`POST /api/v1/statuses/:id/react`)
+  - Unicode の絵文字か、自分のサーバーのカスタム絵文字を送れます。
+  - Misskey と同じ形の「いいね」として配送するので、Misskey では絵文字のリアクションとして、Mastodon などではお気に入りとして届きます。
+  - リアクションは1つの投稿に1人1つです。別の絵文字を送ると置き換わります。取り消しは、今までの「お気に入りの取り消し」と同じです。
+  - Web の画面からリアクションを送る機能は、まだありません。
+- 投稿の JSON に、自分が付けたリアクション(`my_reaction`)を入れました。
+- **サーバーの状態の API に、1分あたりに処理したジョブの数**(`sidekiq.processed_per_minute`)を足しました。
+
+### 変更
+
+- バージョンを `5.0.0+boyeodon.1.0.1` と名乗るようにしました。
+
 ## [1.0.0] - 2026-12-29
 
 もとにした Mastodon: **5.0.0**
@@ -37,4 +57,5 @@ Mastodon 本体の変更は [CHANGELOG.md](../../CHANGELOG.md) を見てくだ�
 
 - バージョンを `5.0.0+boyeodon.1.0.0` と名乗るようにしました。API やアプリには Mastodon 5.0.0 として見え、画面の下には「Boyeodon v1.0.0 (Mastodon 5.0.0)」と表示します。
 
+[1.0.1]: https://github.com/boyeojulgae/boyeodon/releases/tag/v1.0.1
 [1.0.0]: https://github.com/boyeojulgae/boyeodon/releases/tag/v1.0.0

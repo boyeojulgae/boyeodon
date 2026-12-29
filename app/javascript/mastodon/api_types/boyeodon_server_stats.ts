@@ -23,5 +23,7 @@ export interface ApiBoyeodonServerStatsJSON {
     retries: number;
     dead: number;
     default_latency_seconds: number;
+    processed: number;
+    processed_per_minute: number | null; // null until there are two readings to compare
   } | null;
 }
