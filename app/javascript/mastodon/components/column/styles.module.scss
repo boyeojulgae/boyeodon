@@ -16,10 +16,13 @@
   }
 
   :global(.layout-multiple-columns) & {
-    // boyeodon: pinned columns share the screen width evenly (4 columns fit
-    // exactly on a typical desktop) instead of a fixed 360-400px.
-    flex: 1 1 0;
-    min-width: 300px;
+    flex: 0 0 auto;
+
+    --available-width: calc(100% - var(--multi-column-gap));
+
+    // boyeodon: each column is a quarter of the screen (so 4 columns fit
+    // exactly at any width) instead of being capped at 360-400px.
+    width: max(300px, (var(--available-width) / 4 - var(--multi-column-gap)));
     background: var(--color-bg-primary);
     border-inline: var(--border-column);
   }
