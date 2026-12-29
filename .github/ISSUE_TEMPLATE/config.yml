@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: GitHub Discussions
-    url: https://github.com/mastodon/mastodon/discussions
-    about: Please ask and answer questions here.
+  - name: 脆弱性の報告 / Security vulnerability
+    url: https://github.com/boyeojulgae/boyeodon/security/advisories/new
+    about: 脆弱性は公開の Issue に書かず、ここから非公開で報告してください。
+  - name: Mastodon 本体の不具合 / Mastodon issues
+    url: https://github.com/mastodon/mastodon/issues
+    about: Mastodon にもともとある部分の不具合は、Mastodon に報告してください。

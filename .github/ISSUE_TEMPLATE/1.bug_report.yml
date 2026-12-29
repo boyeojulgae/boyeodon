@@ -1,0 +1,54 @@
+name: 不具合の報告 / Bug report
+description: Boyeodon で追加・変更した部分の不具合を報告する
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        脆弱性は、ここに書かずに [Security](https://github.com/boyeojulgae/boyeodon/security/advisories/new) から非公開で報告してください。
+  - type: input
+    id: version
+    attributes:
+      label: Boyeodon のバージョン
+      description: 画面の下に「Boyeodon v1.0.0 (Mastodon 5.0.0)」のように出ています
+      placeholder: Boyeodon v1.0.0 (Mastodon 5.0.0)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      placeholder: |
+        1. 上級者 UI を開く
+        2. 投稿をクリックする
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した動き
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の動き
+      description: エラーメッセージやスクリーンショットがあれば貼ってください
+    validations:
+      required: true
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: 同じことが Mastodon でも起きますか？
+      options:
+        - 起きない(Boyeodon だけ)
+        - 起きる
+        - わからない
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 環境
+      description: ブラウザ、アプリ、OS、サーバーの構成(Docker かどうか、Elasticsearch の有無など)

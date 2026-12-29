@@ -1,94 +1,66 @@
-# Contributing
+# Boyeodon の開発に参加する
 
-Thank you for considering contributing to Mastodon 🐘
+不具合の報告、提案、プルリクエストを歓迎します。
 
-You can contribute in the following ways:
+脆弱性は、Issue に書かずに [SECURITY.md](SECURITY.md) の方法で知らせてください。
 
-- Finding and reporting bugs
-- Translating the Mastodon interface into various languages
-- Contributing code to Mastodon by fixing bugs or implementing features
-- Improving the documentation
+## Issue
 
-Please review the org-level [contribution guidelines] for high-level acceptance
-criteria guidance and the [DEVELOPMENT] guide for environment-specific details.
-You should also read the project's [AI Contribution Policy] to understand how we approach
-AI-assisted contributions.
+- **不具合**: 「不具合の報告」のテンプレートで書いてください。Boyeodon のバージョン(画面の下に出ます)と、同じことが Mastodon でも起きるかどうかを書いてもらえると助かります。
+- **提案**: 「機能の提案」のテンプレートで書いてください。
+- Mastodon にもともとある部分の不具合は、[Mastodon の Issues](https://github.com/mastodon/mastodon/issues) に報告するほうが早く直ります。
 
-## API Changes and Additions
+## プルリクエスト
 
-Any changes or additions made to the API should have an accompanying pull
-request on our [documentation repository].
+### ブランチ
 
-## Bug Reports
+- 開発の中心は `boyeodon` ブランチです。`main` は Mastodon 本家を追いかけるためのブランチなので、ここには出さないでください。
+- `boyeodon` ブランチには直接 push できません。必ずプルリクエストを出してください。
+- ブランチ名は、内容がわかるように `feature/〜`、`fix/〜`、`docs/〜` のように付けてください。
 
-Bug reports and feature suggestions must use descriptive and concise titles and
-be submitted to [GitHub Issues]. Please use the search function to make sure
-there are not duplicate bug reports or feature requests.
+### Boyeodon の変更は、本家のファイルからなるべく離す
 
-## Security Issues
+Boyeodon は、Mastodon の新しいバージョンを取り込みながら続けていきます。本家のファイルを大きく書き換えると、取り込むたびに衝突して、追いかけるのが大変になります。
 
-If you believe you have identified a security issue in Mastodon or our own apps,
-check [SECURITY].
+- 新しいコードは、できるだけ Boyeodon 用の場所に置いてください。
+  - Ruby: `app/lib/boyeodon/`、`app/services/boyeodon/` など
+  - フロントエンド: `app/javascript/boyeodon/`
+  - スタイル: `app/javascript/styles/boyeodon/`
+  - 文言: `config/boyeodon/locales/`、`app/javascript/boyeodon/locales/`
+- 本家のファイルを変える必要があるときは、変更を最小限にして、`# boyeodon:` や `// boyeodon:` のコメントを付けてください。
+- 連合(ActivityPub)の送り方は変えないでください。他のサーバーから見たときは、普通の Mastodon と同じに見える必要があります。
 
-## Translations
+### テスト
 
-Translations are community contributed via [Crowdin]. They are periodically
-reviewed and merged into the codebase.
+GitHub Actions で、Mastodon にもともとあるテストとチェックが走ります。すべて通らないとマージできません。
 
-[![Crowdin](https://d322cqt584bo4o.cloudfront.net/mastodon/localized.svg)](https://crowdin.com/project/mastodon)
+- Ruby: RSpec、RuboCop
+- フロントエンド: Vitest、ESLint、TypeScript の型チェック、oxfmt(整形)、Stylelint
 
-## Pull Requests
+新しい機能には、テストを付けてください。開発環境の作り方は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) にあります。
 
-### Size and Scope
+### 変更履歴
 
-Our time is limited and PRs making large, unsolicited changes are unlikely to
-get a response. Changes which link to an existing confirmed issue, or which come
-from a "help wanted" issue or other request, are more likely to be reviewed.
+利用者に見える変更は、[docs/boyeodon/CHANGELOG.md](docs/boyeodon/CHANGELOG.md) の一番上(「未リリース」の見出し)に書いてください。
 
-The smaller and more narrowly focused the changes in a PR are, the easier they
-are to review and potentially merge. If the change only makes sense in some
-larger context of future ongoing work, note that in the description, but still
-aim to keep each distinct PR to a "smallest viable change" chunk of work.
+### 翻訳
 
-### Description of Changes
+Boyeodon で追加した文言は、日本語と英語の両方を用意してください。
 
-Unless the Pull Request is about refactoring code, updating dependencies or
-other internal tasks, assume that the audience are not developers, but a
-Mastodon user or server admin, and try to describe it from their perspective.
+## リリースの手順(メンテナー向け)
 
-The final commit in the main branch will carry the title from the PR. The main
-branch is then fed into the changelog and ultimately into release notes. We try
-to follow the [keepachangelog] spec, and while that does not prescribe how
-exactly the entries ought to be named, starting titles using one of the verbs
-"Add", "Change", "Deprecate", "Remove", or "Fix" (present tense) is helpful.
+1. `lib/mastodon/version.rb` の `boyeodon` を新しいバージョンにする
+2. CHANGELOG の「未リリース」を、バージョンと日付の見出しに変える
+3. プルリクエストでマージする
+4. `boyeodon` ブランチの最新のコミットに `vX.Y.Z` のタグを付けて、GitHub の Release を作る
 
-Example:
+### Mastodon の新しいバージョンを取り込む
 
-| Not ideal                            | Better                                                        |
-| ------------------------------------ | ------------------------------------------------------------- |
-| Fixed NoMethodError in RemovalWorker | Fix nil error when removing statuses caused by race condition |
+1. `main` を本家の新しいタグに合わせる
+2. `boyeodon` から作業用のブランチを作り、本家のタグをマージする
+3. 衝突を解決し、テストを通してから、プルリクエストを出す
+4. 取り込んだ Mastodon のバージョンを、README と CHANGELOG に書く
 
-### Technical Requirements
+## 行動規範
 
-Pull requests that do not pass automated checks on CI may not be reviewed. In
-particular, please keep in mind:
-
-- Unit and integration tests (rspec, vitest)
-- Code style rules (rubocop, eslint)
-- Normalization of locale files (i18n-tasks)
-- Relevant accessibility or performance concerns
-
-## Documentation
-
-The [Mastodon documentation] is a statically generated site that contains guides
-and API docs. Improvements are made via PRs to the [documentation repository].
-
-[contribution guidelines]: https://github.com/mastodon/.github/blob/main/CONTRIBUTING.md
-[Crowdin]: https://crowdin.com/project/mastodon
-[DEVELOPMENT]: docs/DEVELOPMENT.md
-[documentation repository]: https://github.com/mastodon/documentation
-[GitHub Issues]: https://github.com/mastodon/mastodon/issues
-[keepachangelog]: https://keepachangelog.com/en/1.0.0/
-[Mastodon documentation]: https://docs.joinmastodon.org
-[SECURITY]: SECURITY.md
-[AI Contribution Policy]: https://github.com/mastodon/.github/blob/main/AI_POLICY.md
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) に従ってください。

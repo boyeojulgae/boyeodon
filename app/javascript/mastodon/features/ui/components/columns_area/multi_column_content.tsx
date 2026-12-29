@@ -4,8 +4,8 @@ import { useRouteMatch } from 'react-router-dom';
 
 import type { List, Record } from 'immutable';
 
+import { DeckDetailOverlay } from '@/boyeodon/deck_detail_overlay';
 import { ColumnIndexContext } from '@/mastodon/components/column/context';
-import MultiColumnPlaceholderColumn from '@/mastodon/features/multi_column_placeholder';
 import { useAppSelector } from '@/mastodon/store';
 
 import {
@@ -120,14 +120,17 @@ export const MultiColumnContent: React.FC<{
 
       <ColumnIndexContext.Provider value={columns.size}>
         {Children.map(children, (child) => {
+          // boyeodon: no empty placeholder column; pages open in an overlay
           if (shouldShowPlaceholder) {
-            return <MultiColumnPlaceholderColumn />;
+            return null;
           }
-          if (isValidElement<{ multiColumn?: boolean }>(child)) {
-            return cloneElement(child, { multiColumn: true });
-          } else {
-            return child;
-          }
+          return (
+            <DeckDetailOverlay>
+              {isValidElement<{ multiColumn?: boolean }>(child)
+                ? cloneElement(child, { multiColumn: true })
+                : child}
+            </DeckDetailOverlay>
+          );
         })}
       </ColumnIndexContext.Provider>
     </>
