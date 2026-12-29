@@ -22,9 +22,9 @@ Boyeodon が Mastodon の API に足しているものの一覧です。アプ�
 
 投稿の JSON(Status)に、次の2つの項目が入ります。
 
-| 項目 | 内容 |
-| --- | --- |
-| `reactions` | 絵文字ごとの数。自分のサーバーの投稿で、お気に入りが1つ以上あるときだけ入ります。 |
+| 項目          | 内容                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `reactions`   | 絵文字ごとの数。自分のサーバーの投稿で、お気に入りが1つ以上あるときだけ入ります。                                  |
 | `my_reaction` | ログイン中のアカウントが付けたリアクション。お気に入りが絵文字なしのとき、お気に入りしていないときは `null` です。 |
 
 ```json
@@ -34,7 +34,12 @@ Boyeodon が Mastodon の API に足しているものの一覧です。アプ�
   "my_reaction": { "name": "🎉" },
   "reactions": [
     { "name": "🎉", "count": 5 },
-    { "name": "blobcat", "count": 1, "url": "https://…/blobcat.png", "static_url": "https://…/blobcat.png" }
+    {
+      "name": "blobcat",
+      "count": 1,
+      "url": "https://…/blobcat.png",
+      "static_url": "https://…/blobcat.png"
+    }
   ]
 }
 ```
@@ -55,8 +60,8 @@ Boyeodon が Mastodon の API に足しているものの一覧です。アプ�
 POST /api/v1/statuses/:id/react
 ```
 
-| パラメーター | 内容 |
-| --- | --- |
+| パラメーター | 内容                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
 | `name`(必須) | Unicode の絵文字(`👍`)、または自分のサーバーのカスタム絵文字のショートコード(`blobcat` か `:blobcat:`) |
 
 - 必要なスコープ: `write:favourites`
@@ -89,9 +94,18 @@ GET /api/v1/admin/boyeodon/server_stats
   "uptime_seconds": 93784,
   "load_average": [0.01, 0.06, 0.08],
   "cpu": { "cores": 2, "usage_percent": 24.0 },
-  "memory": { "total_bytes": 4080218112, "used_bytes": 2469396480, "used_percent": 59.0 },
+  "memory": {
+    "total_bytes": 4080218112,
+    "used_bytes": 2469396480,
+    "used_percent": 59.0
+  },
   "swap": { "total_bytes": 0, "used_bytes": 0, "used_percent": 0.0 },
-  "disk": { "total_bytes": 105226698752, "used_bytes": 65498251264, "used_percent": 62.0, "mount_point": "/" },
+  "disk": {
+    "total_bytes": 105226698752,
+    "used_bytes": 65498251264,
+    "used_percent": 62.0,
+    "mount_point": "/"
+  },
   "database_bytes": 38654705664,
   "redis_bytes": 22020096,
   "sidekiq": {
@@ -107,10 +121,10 @@ GET /api/v1/admin/boyeodon/server_stats
 }
 ```
 
-| 項目 | 内容 |
-| --- | --- |
-| `sidekiq.enqueued` | 待機中のジョブの数 |
-| `sidekiq.retries` | 再試行を待っているジョブの数 |
-| `sidekiq.dead` | 失敗して諦めたジョブの数 |
-| `sidekiq.default_latency_seconds` | `default` キューで、いちばん古いジョブが待っている秒数 |
-| `sidekiq.processed_per_minute` | 前回の更新から、1分あたりに処理したジョブの数。最初の1回は `null` です。 |
+| 項目                              | 内容                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `sidekiq.enqueued`                | 待機中のジョブの数                                                       |
+| `sidekiq.retries`                 | 再試行を待っているジョブの数                                             |
+| `sidekiq.dead`                    | 失敗して諦めたジョブの数                                                 |
+| `sidekiq.default_latency_seconds` | `default` キューで、いちばん古いジョブが待っている秒数                   |
+| `sidekiq.processed_per_minute`    | 前回の更新から、1分あたりに処理したジョブの数。最初の1回は `null` です。 |

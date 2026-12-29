@@ -47,6 +47,7 @@ class StatusCacheHydrator
 
       payload[:filtered]   = payload[:reblog][:filtered]
       payload[:favourited] = payload[:reblog][:favourited]
+      payload[:my_reaction] = payload[:reblog][:my_reaction] # boyeodon
       payload[:reblogged]  = payload[:reblog][:reblogged]
       payload[:quote_approval] = payload[:reblog][:quote_approval]
     end
@@ -69,6 +70,7 @@ class StatusCacheHydrator
     flags = Status.connection.select_one(Arel::SelectManager.new.project(queries))
 
     payload[:favourited] = flags['favourited']
+    payload[:my_reaction] = flags['favourited'] ? FavouriteReaction.json_for(account.id, status.id) : nil # boyeodon
     payload[:reblogged]  = flags['reblogged']
     payload[:muted]      = flags['muted']
     payload[:bookmarked] = flags['bookmarked']

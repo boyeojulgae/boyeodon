@@ -19,8 +19,8 @@ RSpec.describe Boyeodon::ReactService do
       expect(StatusReactionSummary.for_status(status).map { |s| [s.name, s.count] }).to eq [['👍', 1]]
     end
 
-    it 'accepts an emoji written without its variation selector' do
-      expect(subject.call(sender, status, '❤').reaction.name).to eq '❤️'
+    it 'refuses a Unicode character that is not an emoji' do
+      expect { subject.call(sender, status, 'あ') }.to raise_error(described_class::InvalidReactionError)
     end
 
     it 'accepts a local custom emoji, with or without colons' do
@@ -93,8 +93,8 @@ RSpec.describe Boyeodon::ReactService do
       subject.call(sender, status, '👍')
 
       expect { subject.call(sender, status, '🎉') }
-        .to enqueue_sidekiq_job(ActivityPub::DeliveryWorker).with(match(/"type":"Undo"/), sender.id, 'http://example.com/inbox')
-        .and enqueue_sidekiq_job(ActivityPub::DeliveryWorker).with(match(/"content":"🎉"/), sender.id, 'http://example.com/inbox').in(described_class::REPLACE_DELIVERY_DELAY)
+        .to enqueue_sidekiq_job(ActivityPub::DeliveryWorker).with(include('"type":"Undo"'), sender.id, 'http://example.com/inbox')
+        .and enqueue_sidekiq_job(ActivityPub::DeliveryWorker).with(include('"content":"🎉"'), sender.id, 'http://example.com/inbox').in(described_class::REPLACE_DELIVERY_DELAY)
     end
   end
 end

@@ -32,7 +32,12 @@ class Boyeodon::ReactService < FavouriteService
     return existing if existing && same_reaction?(existing, emoji_name, custom_emoji)
 
     @replacing = existing.present?
-    UnfavouriteService.new.call(account, status) if @replacing
+    if @replacing
+      UnfavouriteService.new.call(account, status)
+      # The counters were changed through another copy of the status; read them again
+      # so that the new favourite does not write back the old count
+      status.reload
+    end
 
     favourite = ApplicationRecord.transaction do
       Favourite.create!(account: account, status: status).tap do |fav|

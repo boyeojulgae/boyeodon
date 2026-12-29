@@ -28,4 +28,14 @@ class FavouriteReaction < ApplicationRecord
   def custom?
     custom_emoji.present?
   end
+
+  # The reaction `account_id` attached to their favourite of `status_id`, as
+  # shown in the status JSON (`my_reaction`), or nil
+  def self.json_for(account_id, status_id)
+    reaction = includes(:custom_emoji).joins(:favourite).find_by(favourites: { account_id: account_id, status_id: status_id })
+    return if reaction.nil?
+
+    summary = StatusReactionSummary.new(name: reaction.name, count: 1, custom_emoji: reaction.custom_emoji)
+    REST::StatusReactionSummarySerializer.new(summary).as_json.except(:count)
+  end
 end

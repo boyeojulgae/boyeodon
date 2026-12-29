@@ -66,15 +66,13 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   # boyeodon: the emoji reaction the current user attached to their favourite,
   # as `{ name:, url:, static_url: }` (url only for custom emoji), or nil.
-  # Only looked up when the status is favourited, to avoid a query per status.
+  # For a reblog, this is the reaction to the reblogged status. When the
+  # favourites are already known, only favourited statuses are looked up.
   def my_reaction
-    return unless favourited
+    target = object.proper
+    return if relationships && !relationships.favourites_map[target.id]
 
-    reaction = FavouriteReaction.includes(:custom_emoji).joins(:favourite).find_by(favourites: { account_id: current_user.account_id, status_id: object.id })
-    return if reaction.nil?
-
-    summary = StatusReactionSummary.new(name: reaction.name, count: 1, custom_emoji: reaction.custom_emoji)
-    REST::StatusReactionSummarySerializer.new(summary).as_json.except(:count)
+    FavouriteReaction.json_for(current_user.account_id, target.id)
   end
 
   def current_user?
