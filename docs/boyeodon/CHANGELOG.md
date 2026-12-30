@@ -19,6 +19,7 @@ From Mastodon 5.0.1–5.0.4:
 - Canonical email blocks did not normalize domain names (moderate, GHSA-w3cq-4mh9-vh4c).
 - A denial-of-service through search index ingestion.
 - An open redirect (low, GHSA-38fc-4fgh-83hr).
+- Updated the gems with published security advisories that Mastodon 5.0.4 still ships: action_text-trix, bootsnap, crass, css_parser, jwt, nokogiri, omniauth, premailer, rdoc, rubyzip and simplecov.
 - Updated dependencies. Mastodon 5.0.4 also moves its containers to Node.js 26.15.1 for a critical Node.js vulnerability; if your server runs Node.js 26, update it to 26.15.1 or later.
 
 ### Changed
