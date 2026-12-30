@@ -1,0 +1,30 @@
+# One-off: update the gems flagged by bundler-audit, then commit the lockfile. Removed afterwards.
+name: tmp-update-gems
+on:
+  push:
+    branches: [update/mastodon-5.0.4]
+    paths: [.github/workflows/tmp-update-gems.yml]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libicu-dev libidn-dev
+      - run: bundle lock --update action_text-trix bootsnap crass css_parser jwt nokogiri omniauth premailer rdoc rubyzip simplecov --conservative
+      - run: git diff --stat Gemfile.lock && git diff Gemfile.lock | grep '^[-+]    [a-z]' | head -60
+      - run: |
+          gem install bundler-audit --no-document
+          bundle-audit check --update || true
+      - run: |
+          git config user.name boyeojulgae
+          git config user.email boyeojulgae@users.noreply.github.com
+          git rm -q .github/workflows/tmp-update-gems.yml
+          git add Gemfile.lock
+          git commit -m "Update gems with security advisories"
+          git push
