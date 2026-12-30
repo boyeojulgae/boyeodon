@@ -6,6 +6,31 @@ Mastodon 本体の変更は [CHANGELOG.md](../../CHANGELOG.md) を見てくだ�
 
 ## [未リリース]
 
+## [1.0.2] - 2026-12-30
+
+Brings in Mastodon 5.0.1 to 5.0.4, which include several security fixes. Updating is strongly recommended.
+
+### Security
+
+From Mastodon 5.0.1–5.0.4:
+
+- FEP-8b32 EdDSA proof bypass (high, GHSA-g9cx-w6x4-9hmq).
+- LDAP and PAM sign-in could bypass WebAuthn two-factor authentication and other checks (high, GHSA-32f6-v6fv-7vfh).
+- Canonical email blocks did not normalize domain names (moderate, GHSA-w3cq-4mh9-vh4c).
+- A denial-of-service through search index ingestion.
+- An open redirect (low, GHSA-38fc-4fgh-83hr).
+- Updated the gems with published security advisories that Mastodon 5.0.4 still ships: action_text-trix, bootsnap, crass, css_parser, jwt, nokogiri, omniauth, premailer, rdoc, rubyzip and simplecov.
+- Updated dependencies. Mastodon 5.0.4 also moves its containers to Node.js 26.15.1 for a critical Node.js vulnerability; if your server runs Node.js 26, update it to 26.15.1 or later.
+
+### Changed
+
+- The version is now `5.0.4+boyeodon.1.0.2`.
+- Emoji reactions under posts keep working with Mastodon 5.0.3's new content-warning wrapper.
+
+### Upgrading
+
+No database migrations. Install the dependencies, recompile the assets and restart, as described in [INSTALL.md](INSTALL.md#boyeodon-をアップデートする). See Mastodon's own [CHANGELOG](../../CHANGELOG.md) for every upstream fix.
+
 ## [1.0.1] - 2026-12-29
 
 もとにした Mastodon: **5.0.0**

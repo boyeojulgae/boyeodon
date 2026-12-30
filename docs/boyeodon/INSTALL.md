@@ -5,6 +5,7 @@ Boyeodon は Mastodon のフォークなので、必要なもの(Ruby、Node.js�
 | Boyeodon | もとにした Mastodon | 必要なもの                                               |
 | -------- | ------------------- | -------------------------------------------------------- |
 | v1.0.0   | 5.0.0               | Ruby 4.0、Node.js 24、PostgreSQL 14 以上、Redis 7.2 以上 |
+| v1.0.2   | 5.0.4               | Ruby 4.0、Node.js 24、PostgreSQL 14 以上、Redis 7.2 以上 |
 
 ## 新しくサーバーを立てる
 
@@ -17,9 +18,9 @@ git checkout v1.0.0
 
 そのあとの `bundle install`、`yarn install`、`RAILS_ENV=production bin/rails mastodon:setup` などは、公式の手順のとおりです。続けて、下の「[Boyeodon の設定](#boyeodon-の設定)」を行ってください。
 
-## Mastodon 5.0.0 から乗り換える
+## Mastodon 5.0.x から乗り換える
 
-すでに Mastodon 5.0.0 を動かしているサーバーなら、ソースを入れ替えるだけで乗り換えられます。**作業の前に、データベースのバックアップを取ってください。**
+すでに Mastodon 5.0.x を動かしているサーバーなら、ソースを入れ替えるだけで乗り換えられます。**作業の前に、データベースのバックアップを取ってください。**
 
 `mastodon` ユーザーで、Mastodon のフォルダ(普通は `~/live`)に入って実行します。
 
@@ -46,7 +47,7 @@ systemctl restart mastodon-web mastodon-sidekiq mastodon-streaming
 
 ```bash
 git fetch boyeodon --tags
-git checkout v1.0.1   # 新しいバージョンのタグ
+git checkout v1.0.2   # 新しいバージョンのタグ
 
 bundle install
 yarn install --immutable

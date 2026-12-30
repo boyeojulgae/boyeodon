@@ -14,9 +14,9 @@ _Boyeodon is a Mastodon fork for small, self-run servers. It stays fully compati
 
 | Boyeodon | もとにした Mastodon | API で名乗るバージョン |
 | -------- | ------------------- | ---------------------- |
-| v1.0.1   | 5.0.0               | `5.0.0+boyeodon.1.0.1` |
+| v1.0.2   | 5.0.4               | `5.0.4+boyeodon.1.0.2` |
 
-API やアプリには Mastodon 5.0.0 として見せ、画面の下に「Boyeodon v1.0.1」と表示します。変更履歴は [CHANGELOG](docs/boyeodon/CHANGELOG.md) にあります。
+API やアプリには Mastodon 5.0.4 として見せ、画面の下に「Boyeodon v1.0.2」と表示します。変更履歴は [CHANGELOG](docs/boyeodon/CHANGELOG.md) にあります。
 
 ## Mastodon との違い
 
@@ -33,7 +33,7 @@ API やアプリには Mastodon 5.0.0 として見せ、画面の下に「Boyeod
 
 ## 導入する
 
-- 新しくサーバーを立てる場合も、今の Mastodon 5.0.0 から乗り換える場合も、[導入とアップデートの手順](docs/boyeodon/INSTALL.md) を見てください。
+- 新しくサーバーを立てる場合も、今の Mastodon 5.0.x から乗り換える場合も、[導入とアップデートの手順](docs/boyeodon/INSTALL.md) を見てください。
 - 基本的な部分(PostgreSQL、Redis、nginx など)は、[Mastodon の公式ドキュメント](https://docs.joinmastodon.org/admin/install/) と同じです。
 
 ## 開発に参加する

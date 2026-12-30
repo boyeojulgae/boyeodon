@@ -13,7 +13,7 @@ module Mastodon
     end
 
     def patch
-      0
+      4
     end
 
     def default_prerelease
@@ -27,7 +27,7 @@ module Mastodon
     # Boyeodon's own release version. The Mastodon version above stays as the
     # upstream release it is based on, so apps and other servers keep working.
     def boyeodon
-      '1.0.1'
+      '1.0.2'
     end
 
     def build_metadata
